@@ -417,7 +417,7 @@ function renderDevicesTable(filterType = null) {
                     </span>
                 </td>
                 <td>
-                    <span class="badge" style="background:#f1f5f9; color:var(--text-primary); border:1px solid var(--border-subtle);">${d.status}</span>
+                    <span class="badge" style="background:rgba(157, 183, 136, 0.2); color:var(--text-primary); border:1px solid var(--border-subtle);">${d.status}</span>
                 </td>
                 <td>
                     <span style="font-family:'JetBrains Mono'; font-weight:700; color:#38bdf8;">v${d.current_config_version}</span>
@@ -522,7 +522,7 @@ function renderFirmwareTable() {
             <td><span class="badge ${f.device_type_code === 'VENDING_MACHINE' ? 'badge-module on' : 'badge-online'}">${f.device_type_code}</span></td>
             <td style="font-weight:600;">${formatBytes(f.file_size_bytes)}</td>
             <td>
-                <span class="mono-text" style="font-size:0.75rem; color:var(--text-secondary); background:#f1f5f9; padding:2px 6px; border-radius:4px;" title="Full SHA-256: ${f.sha256_checksum}">
+                <span class="mono-text" style="font-size:0.75rem; color:var(--text-secondary); background:rgba(157, 183, 136, 0.2); padding:2px 6px; border-radius:4px;" title="Full SHA-256: ${f.sha256_checksum}">
                     ${f.sha256_checksum.substring(0, 16)}...
                 </span>
             </td>
@@ -1299,7 +1299,7 @@ function renderSlotsTable(slots) {
             <td>
                 <div style="display:flex; align-items:center; gap:0.25rem;">
                     <span style="color:var(--primary); font-weight:700;">₹</span>
-                    <input type="number" step="0.5" class="input-field" id="slot-price-${s.slot_number}" value="${s.price_rupees.toFixed(2)}" style="font-size:0.9rem; font-weight:700; color:#059669; width:90px; padding:0.4rem 0.5rem;" required>
+                    <input type="number" step="0.5" class="input-field" id="slot-price-${s.slot_number}" value="${s.price_rupees.toFixed(2)}" style="font-size:0.9rem; font-weight:700; color:#4a5d3b; width:90px; padding:0.4rem 0.5rem;" required>
                 </div>
             </td>
             <td>
@@ -3056,11 +3056,11 @@ async function loadDiscoveryQueue() {
         if (countEl) countEl.innerText = items.length;
 
         container.innerHTML = items.map(item => `
-            <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:0.85rem 1.15rem; flex-wrap:wrap; gap:0.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#fefef6; border:1px solid rgba(124, 147, 104, 0.26); border-radius:8px; padding:0.85rem 1.15rem; flex-wrap:wrap; gap:0.75rem;">
                 <div>
                     <div style="display:flex; align-items:center; gap:0.6rem;">
                         <span style="font-family:monospace; font-weight:700; font-size:1.05rem; color:#fff; letter-spacing:0.5px;">${item.mac_address}</span>
-                        <span style="font-size:0.7rem; background:rgba(59,130,246,0.25); color:#0f4c81; border:1px solid rgba(59,130,246,0.4); padding:2px 6px; border-radius:4px; font-weight:600;">NEW HARDWARE</span>
+                        <span style="font-size:0.7rem; background:rgba(59,130,246,0.25); color:#4a5d3b; border:1px solid rgba(59,130,246,0.4); padding:2px 6px; border-radius:4px; font-weight:600;">NEW HARDWARE</span>
                     </div>
                     <div style="font-size:0.78rem; color:var(--text-secondary); margin-top:4px;">
                         Chip: <span style="color:var(--text-primary);">${item.chip_id || 'ESP32'}</span> &bull; 
@@ -3219,7 +3219,7 @@ async function loadRouteVendors() {
         tbody.innerHTML = vendors.map(v => {
             const isLinked = v.payout_status === "ACTIVE";
             const statusBadge = isLinked
-                ? '<span class="badge badge-success" style="background:rgba(16,185,129,0.15); color:#059669; font-weight:700;">ACTIVE</span>'
+                ? '<span class="badge badge-success" style="background:rgba(16,185,129,0.15); color:#4a5d3b; font-weight:700;">ACTIVE</span>'
                 : '<span class="badge badge-warning" style="background:rgba(245,158,11,0.15); color:#fbbf24; font-weight:700;">UNLINKED</span>';
 
             const splitText = `<span style="color:#818cf8; font-weight:700;">${v.vendor_percentage}%</span> Vendor / <span style="color:#fbbf24; font-weight:700;">${v.commission_percentage}%</span> G-TECH`;
@@ -3235,7 +3235,7 @@ async function loadRouteVendors() {
                     <td>${splitText}</td>
                     <td><code style="font-size:0.75rem; color:#a5b4fc;">${escapeHtml(v.razorpay_account_id || "-")}</code></td>
                     <td>${statusBadge}</td>
-                    <td><strong style="color:#059669;">₹${(v.total_earned_rupees || 0).toFixed(2)}</strong></td>
+                    <td><strong style="color:#4a5d3b;">₹${(v.total_earned_rupees || 0).toFixed(2)}</strong></td>
                     <td>
                         <button class="btn btn-primary btn-xs" onclick="openRouteBankModal('${v.client_id}')" style="font-size:0.72rem; padding:0.25rem 0.5rem;">
                             <span>⚙️</span> ${isLinked ? 'Edit Bank / Split' : 'Link Bank & Route'}
@@ -3270,7 +3270,7 @@ async function loadRoutePayouts() {
         tbody.innerHTML = payouts.map(p => {
             const timeStr = p.transferred_at ? new Date(p.transferred_at).toLocaleString() : "-";
             const statusBadge = p.status === "SETTLED"
-                ? '<span class="badge badge-success" style="background:rgba(16,185,129,0.15); color:#059669;">SETTLED</span>'
+                ? '<span class="badge badge-success" style="background:rgba(16,185,129,0.15); color:#4a5d3b;">SETTLED</span>'
                 : '<span class="badge badge-warning" style="background:rgba(245,158,11,0.15); color:#fbbf24;">PENDING</span>';
 
             return `
@@ -3280,7 +3280,7 @@ async function loadRoutePayouts() {
                     <td><strong style="color:var(--primary);">${escapeHtml(p.device_id)}</strong></td>
                     <td>${escapeHtml(p.vendor_name)}</td>
                     <td><strong>₹${(p.total_rupees || 0).toFixed(2)}</strong></td>
-                    <td><strong style="color:#059669;">₹${(p.vendor_rupees || 0).toFixed(2)}</strong></td>
+                    <td><strong style="color:#4a5d3b;">₹${(p.vendor_rupees || 0).toFixed(2)}</strong></td>
                     <td><strong style="color:#fbbf24;">₹${(p.fee_rupees || 0).toFixed(2)}</strong></td>
                     <td><span style="font-size:0.75rem; color:#818cf8;">${100 - p.commission_percentage}% / ${p.commission_percentage}%</span></td>
                     <td><code style="font-size:0.72rem; color:#a5b4fc;">${escapeHtml(p.razorpay_transfer_id)}</code></td>

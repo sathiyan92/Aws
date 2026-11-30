@@ -1,18 +1,18 @@
 /* G-TECH Public Website & Compliance Stylesheet */
 :root {
-    --bg-dark: #f4f6f9;
+    --bg-dark: #fbf9cb;
     --bg-card: #ffffff;
-    --bg-card-hover: #f8fafc;
-    --border-subtle: #e2e8f0;
-    --primary: #0f4c81;
-    --primary-light: #0f4c81;
-    --primary-glow: rgba(15, 76, 129, 0.14);
-    --accent: #0d9488;
-    --success: #059669;
-    --warning: #d97706;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
+    --bg-card-hover: #fdfce6;
+    --border-subtle: rgba(124, 147, 104, 0.28);
+    --primary: #7c9368;
+    --primary-light: #5e724d;
+    --primary-glow: rgba(124, 147, 104, 0.22);
+    --accent: #9db788;
+    --success: #5e724d;
+    --warning: #b45309;
+    --text-primary: #222b1b;
+    --text-secondary: #4a593d;
+    --text-muted: #6c7b5e;
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 20px;
@@ -45,7 +45,7 @@ body {
 
 /* Navigation Header */
 .site-header {
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(254, 254, 246, 0.95);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-subtle);
     position: sticky;
@@ -119,7 +119,7 @@ body {
 }
 
 .btn-header {
-    background: #0f4c81;
+    background: #7c9368;
     color: #ffffff !important;
     padding: 0.5rem 1.1rem;
     border-radius: var(--radius-sm);
@@ -128,22 +128,22 @@ body {
 }
 
 .btn-header:hover {
-    background: #0a355c;
+    background: #5e724d;
 }
 
 /* Hero Section */
 .hero-section {
     padding: 4.5rem 0 3.5rem;
     text-align: center;
-    background: linear-gradient(180deg, #ffffff 0%, #f4f6f9 100%);
+    background: linear-gradient(180deg, #fbf9cb 0%, #f7f4b4 100%);
 }
 
 .hero-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    background: rgba(15, 76, 129, 0.08);
-    border: 1px solid rgba(15, 76, 129, 0.22);
+    background: #f2f099;
+    border: 1px solid #9db788;
     color: var(--primary-light);
     font-size: 0.8rem;
     font-weight: 700;
@@ -189,9 +189,9 @@ body {
 }
 
 .btn-primary {
-    background: #0f4c81;
+    background: #7c9368;
     color: #ffffff;
-    box-shadow: 0 2px 8px rgba(15, 76, 129, 0.25);
+    box-shadow: 0 2px 8px rgba(124, 147, 104, 0.28);
 }
 
 .btn-primary:hover {
@@ -200,13 +200,13 @@ body {
 }
 
 .btn-secondary {
-    background: #ffffff; border: 1px solid #cbd5e1;
+    background: #ffffff; border: 1px solid #9db788;
     color: var(--text-primary);
     border: 1px solid var(--border-subtle);
 }
 
 .btn-secondary:hover {
-    background: #f1f5f9;
+    background: rgba(157, 183, 136, 0.2);
     border-color: var(--primary-light);
 }
 
@@ -244,7 +244,7 @@ body {
 }
 
 .card:hover {
-    border-color: rgba(15, 76, 129, 0.35);
+    border-color: #7c9368;
     transform: translateY(-2px);
 }
 
@@ -498,7 +498,7 @@ body {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #0f4c81, #0d9488);
+    background: linear-gradient(90deg, #7c9368, #9db788, #f2f099);
 }
 
 .signin-header {
@@ -522,7 +522,7 @@ body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.4rem;
-    background: #f1f5f9;
+    background: rgba(157, 183, 136, 0.2);
     padding: 0.3rem;
     border-radius: var(--radius-sm);
     margin-bottom: 1.25rem;
@@ -543,7 +543,7 @@ body {
 }
 
 .signin-tab.active {
-    background: #0f4c81;
+    background: #7c9368;
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(2, 132, 199, 0.3);
 }
@@ -570,10 +570,10 @@ body {
 .signin-input {
     width: 100%;
     background: #ffffff;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #9db788;
     border-radius: var(--radius-sm);
     padding: 0.7rem 0.9rem;
-    color: #0f172a;
+    color: #222b1b;
     font-size: 0.9rem;
     transition: border-color 0.2s, box-shadow 0.2s;
 }
@@ -598,7 +598,7 @@ body {
 .signin-btn-submit {
     width: 100%;
     padding: 0.8rem;
-    background: #0f4c81;
+    background: #7c9368;
     color: #ffffff;
     border: none;
     border-radius: var(--radius-sm);
@@ -609,13 +609,13 @@ body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    box-shadow: 0 2px 8px rgba(15, 76, 129, 0.25);
+    box-shadow: 0 2px 8px rgba(124, 147, 104, 0.28);
     transition: all 0.2s;
     margin-top: 1.25rem;
 }
 
 .signin-btn-submit:hover {
-    background: #0a355c;
+    background: #5e724d;
     transform: translateY(-1px);
 }
 
@@ -690,22 +690,22 @@ body {
 }
 
 .pricing-card:hover {
-    border-color: rgba(15, 76, 129, 0.35);
+    border-color: #7c9368;
     transform: translateY(-4px);
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
 }
 
 .pricing-card.featured {
     border-color: var(--primary-light);
-    background: linear-gradient(180deg, rgba(15, 76, 129, 0.04) 0%, #ffffff 45%);
-    box-shadow: 0 10px 25px rgba(15, 76, 129, 0.1);
+    background: linear-gradient(180deg, rgba(242, 240, 153, 0.45) 0%, #ffffff 55%);
+    box-shadow: 0 10px 25px rgba(124, 147, 104, 0.16);
 }
 
 .pricing-badge {
     position: absolute;
     top: -12px;
     right: 20px;
-    background: #0f4c81;
+    background: #7c9368;
     color: #ffffff;
     font-size: 0.72rem;
     font-weight: 800;
