@@ -692,7 +692,7 @@ function renderClientSlots(slots) {
             <td>
                 <div style="display:flex; align-items:center; gap:0.25rem;">
                     <span style="color:var(--primary); font-weight:700;">₹</span>
-                    <input type="number" step="0.5" class="input-field" id="cslot-price-${s.slot_number}" value="${s.price_rupees.toFixed(2)}" style="font-size:0.9rem; font-weight:700; color:#34d399; width:90px; padding:0.4rem 0.5rem;" required>
+                    <input type="number" step="0.5" class="input-field" id="cslot-price-${s.slot_number}" value="${s.price_rupees.toFixed(2)}" style="font-size:0.9rem; font-weight:700; color:#059669; width:90px; padding:0.4rem 0.5rem;" required>
                 </div>
             </td>
             <td>
@@ -2690,7 +2690,7 @@ async function loadClientVendorSettlements() {
                     <td><code>${escapeHtml(t.order_number)}</code></td>
                     <td><strong style="color:var(--primary);">${escapeHtml(t.device_id)}</strong></td>
                     <td><strong>₹${(t.total_rupees || 0).toFixed(2)}</strong></td>
-                    <td><strong style="color:#34d399;">₹${(t.vendor_rupees || 0).toFixed(2)}</strong></td>
+                    <td><strong style="color:#059669;">₹${(t.vendor_rupees || 0).toFixed(2)}</strong></td>
                     <td><strong style="color:#fbbf24;">₹${(t.fee_rupees || 0).toFixed(2)}</strong></td>
                     <td><code style="font-size:0.75rem; color:#a5b4fc;">${escapeHtml(t.razorpay_transfer_id)}</code></td>
                     <td>${statusBadge}</td>

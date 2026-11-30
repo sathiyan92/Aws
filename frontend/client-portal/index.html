@@ -27,12 +27,12 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="brand-icon logo-badge" style="width: 42px; height: 42px; min-width: 42px; background: #ffffff; padding: 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3); overflow: hidden;">
+                <div class="brand-icon logo-badge" style="width: 42px; height: 42px; min-width: 42px; background: #ffffff; padding: 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(15,23,42,0.1); border: 1px solid #e2e8f0; overflow: hidden;">
                     <img src="gtech-icon.png" alt="G-TECH" style="width: 34px; height: 34px; object-fit: contain; display: block;">
                 </div>
                 <div class="brand-text">
-                    <h1 id="clientBrandTitle" style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; margin: 0; color: #ffffff;">G-TECH</h1>
-                    <p id="tenantSubTitle" style="font-size: 0.68rem; font-weight: 600; color: #38bdf8; text-transform: uppercase; margin: 0; letter-spacing: 0.5px;">Automations & Vending</p>
+                    <h1 id="clientBrandTitle" style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; margin: 0; color: var(--text-primary);">G-TECH</h1>
+                    <p id="tenantSubTitle" style="font-size: 0.68rem; font-weight: 600; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.5px;">Automations & Vending</p>
                 </div>
                 <button type="button" class="mobile-close-sidebar-btn" onclick="closeMobileSidebar()" aria-label="Close Navigation">&times;</button>
             </div>
@@ -169,7 +169,7 @@
                                 <div style="flex: 1; min-width: 280px;">
                                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
                                         <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">⚡ Quick UPI QR Code & Price Auto-Sync</span>
-                                        <span class="badge" style="background: rgba(16,185,129,0.15); color: #34d399; font-size: 0.7rem;">Live Machine Sync</span>
+                                        <span class="badge" style="background: rgba(16,185,129,0.15); color: #059669; font-size: 0.7rem;">Live Machine Sync</span>
                                     </div>
                                     <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0 0 0.6rem 0;">
                                         Paste your Razorpay Standee UPI link (e.g. <code>upi://pay?am=1.00&pa=...&tr=...</code>) or image URL here. It instantly updates Slot 1 Price, VPA, and refreshes the ESP32 TFT screen!
@@ -183,7 +183,7 @@
                                         <button type="button" class="btn btn-primary" onclick="applyFleetQuickQrToDevice()" style="white-space: nowrap; padding: 0.45rem 1rem; font-size: 0.85rem;">⚡ Sync to Machine</button>
                                     </div>
                                 </div>
-                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #0f172a; overflow: hidden; flex-shrink: 0;">
+                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f8fafc; overflow: hidden; flex-shrink: 0;">
                                     <img id="fleetSlotQuickQrPreview" src="" alt="QR Preview" style="max-width: 100%; max-height: 100%; display: none; object-fit: contain;">
                                     <span id="fleetSlotQuickQrPlaceholder" style="font-size: 0.65rem; color: var(--text-muted); text-align: center; padding: 0.4rem;">No Custom QR</span>
                                 </div>
@@ -219,15 +219,15 @@
                             </div>
                         </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; font-size: 0.825rem; color: var(--text-secondary);">
-                            <div style="background: rgba(15, 23, 42, 0.6); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                            <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
                                 <h4 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.9rem;">1. Dynamic UI Customization</h4>
                                 <p>When you select a machine above, the navigation tabs and configuration forms dynamically adjust. If a machine only has QR payments, coin settings are completely hidden.</p>
                             </div>
-                            <div style="background: rgba(15, 23, 42, 0.6); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                            <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
                                 <h4 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.9rem;">2. Server-Side Policy Guards</h4>
                                 <p>Frontend hiding is not our security perimeter. Every API endpoint enforces <code>require_device_module</code> dependencies, rejecting disabled features with <strong>HTTP 403 Forbidden</strong>.</p>
                             </div>
-                            <div style="background: rgba(15, 23, 42, 0.6); padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                            <div style="background: #f8fafc; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
                                 <h4 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.9rem;">3. Zero-Firmware Recompilation</h4>
                                 <p>Hardware prices, pulse ratios, and active modules are managed as versioned configuration records. Updating them notifies the device without touching C/C++ firmware.</p>
                             </div>
@@ -274,7 +274,7 @@
                             <div style="margin-top: 1rem; padding: 1rem; background: rgba(16,185,129,0.04); border: 1px solid rgba(16,185,129,0.25); border-radius: var(--radius-md);">
                                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
                                     <div>
-                                        <label style="font-size:0.88rem; font-weight:700; color:#34d399; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.2rem;">
+                                        <label style="font-size:0.88rem; font-weight:700; color:#059669; display:flex; align-items:center; gap:0.4rem; margin-bottom:0.2rem;">
                                             📦 Machine Stock Operating Mode
                                         </label>
                                         <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">
@@ -286,15 +286,15 @@
                                             <input type="checkbox" id="clientStockModeToggle" checked onchange="handleClientStockModeToggleChange()">
                                             <span class="slider"></span>
                                         </label>
-                                        <span id="clientStockModeStatusBadge" class="badge" style="background:rgba(16,185,129,0.2); color:#34d399; font-weight:700;">Stock-Based Mode</span>
+                                        <span id="clientStockModeStatusBadge" class="badge" style="background:rgba(16,185,129,0.2); color:#059669; font-weight:700;">Stock-Based Mode</span>
                                     </div>
                                 </div>
 
-                                <div id="clientStockInputContainer" style="display:grid; grid-template-columns:1fr 2fr; gap:1rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid rgba(255,255,255,0.06); align-items:center;">
+                                <div id="clientStockInputContainer" style="display:grid; grid-template-columns:1fr 2fr; gap:1rem; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid #e2e8f0; align-items:center;">
                                     <div class="form-group" style="margin-bottom:0;">
                                         <label style="font-size:0.75rem; color:var(--text-secondary);">Current Stock Units (1 - 50)</label>
                                         <div style="display:flex; align-items:center; gap:0.5rem;">
-                                            <input type="number" id="clientStockQtyInput" class="input-field mono-text" min="0" max="50" value="50" style="width:100px; font-weight:700; color:#34d399;">
+                                            <input type="number" id="clientStockQtyInput" class="input-field mono-text" min="0" max="50" value="50" style="width:100px; font-weight:700; color:#059669;">
                                             <span style="font-size:0.75rem; color:var(--text-muted);">Units</span>
                                         </div>
                                     </div>
@@ -379,7 +379,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div style="width: 130px; height: 130px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #0f172a; overflow: hidden;">
+                                    <div style="width: 130px; height: 130px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f8fafc; overflow: hidden;">
                                         <img id="clientQrImagePreview" src="" alt="QR Preview" style="max-width: 100%; max-height: 100%; display: none; object-fit: contain;">
                                         <span id="clientQrPlaceholder" style="font-size: 0.7rem; color: var(--text-muted); text-align: center; padding: 0.5rem;">No QR Image</span>
                                     </div>
@@ -401,7 +401,7 @@
                                 <div style="flex: 1;">
                                     <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem;">
                                         <span style="font-size: 0.9rem; font-weight: 700; color: var(--text-primary);">⚡ Quick UPI QR Code & Price Auto-Sync</span>
-                                        <span class="badge" style="background: rgba(16,185,129,0.15); color: #34d399; font-size: 0.7rem;">Live Machine Sync</span>
+                                        <span class="badge" style="background: rgba(16,185,129,0.15); color: #059669; font-size: 0.7rem;">Live Machine Sync</span>
                                     </div>
                                     <p style="font-size: 0.78rem; color: var(--text-secondary); margin: 0 0 0.6rem 0;">
                                         Paste your Razorpay Standee UPI link (e.g. <code>upi://pay?am=2.00&pa=...&tr=...</code>) or image URL here. It instantly updates Slot 1 Price, VPA, and refreshes the ESP32 TFT screen!
@@ -418,7 +418,7 @@
                                         <button type="button" class="btn btn-primary" onclick="applyClientQuickQrToDevice()" style="white-space: nowrap; padding: 0.45rem 1rem; font-size: 0.85rem;">⚡ Sync to Machine</button>
                                     </div>
                                 </div>
-                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #0f172a; overflow: hidden; flex-shrink: 0;">
+                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f8fafc; overflow: hidden; flex-shrink: 0;">
                                     <img id="clientSlotQuickQrPreview" src="" alt="QR Preview" style="max-width: 100%; max-height: 100%; display: none; object-fit: contain;">
                                     <span id="clientSlotQuickQrPlaceholder" style="font-size: 0.65rem; color: var(--text-muted); text-align: center; padding: 0.4rem;">No Custom QR</span>
                                 </div>
@@ -477,7 +477,7 @@
                                 <div id="clientTestOrderCard" style="display: none; margin-top: 1rem; background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 0.85rem; font-size: 0.8rem;">
                                     <div>Order Number: <strong id="clientTestOrderNum" class="mono-text" style="color: var(--primary);"></strong></div>
                                     <div>Product: <span id="clientTestProductName"></span></div>
-                                    <div>Price: <strong id="clientTestPrice" style="color: #34d399; font-size: 1.05rem;"></strong></div>
+                                    <div>Price: <strong id="clientTestPrice" style="color: #059669; font-size: 1.05rem;"></strong></div>
                                     <div>Status: <span id="clientTestStatus" class="badge badge-offline">AWAITING_PAYMENT</span></div>
                                     <div style="margin-top: 0.75rem;">
                                         <button type="button" class="btn btn-primary" id="btnClientSimulatePaid" style="width: 100%; justify-content: center; font-weight: 700; background: #059669;" onclick="simulateClientTestPaymentPaid()">
@@ -667,7 +667,7 @@
                         </div>
 
                         <!-- Calendar Date Range & Filter Bar -->
-                        <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+                        <div style="background: #f8fafc; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
                             <div>
                                 <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Start Date (Calendar):</label>
                                 <input type="date" id="rfidReportStartDate" class="input-field" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
@@ -827,7 +827,7 @@
                         </div>
                         <div class="card-panel" style="padding:1.25rem;">
                             <div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase; font-weight:700;">Net Payouts Transferred</div>
-                            <div id="vendorPortalNetEarned" style="font-size:1.5rem; font-weight:800; color:#34d399; margin:0.35rem 0;">₹0.00</div>
+                            <div id="vendorPortalNetEarned" style="font-size:1.5rem; font-weight:800; color:#059669; margin:0.35rem 0;">₹0.00</div>
                             <div style="font-size:0.75rem; color:var(--text-secondary);">Direct bank settlements</div>
                         </div>
                         <div class="card-panel" style="padding:1.25rem;">
@@ -1140,7 +1140,7 @@
 
             <!-- Detected Card Box (Hidden until tapped) -->
             <div id="liveEnrollDetectedBox" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; text-align: left;">
-                <div style="color: #34d399; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <div style="color: #059669; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
                     <span>✓ Card Detected:</span>
                     <span id="liveDetectedUid" class="font-mono" style="font-size: 1.1rem; color: #fbbf24;"></span>
                 </div>
@@ -1289,7 +1289,7 @@
             <div style="padding: 1.25rem;">
                 <!-- Configuration View -->
                 <div id="seqProgrammerConfigView">
-                    <div style="background: rgba(15,23,42,0.6); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+                    <div style="background: #f8fafc; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
                         <div style="margin-bottom: 0.75rem;">
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">Target RFID Machine:</label>
                             <select id="seqProgrammerDeviceSelect" class="input-field" style="width:100%; font-size:0.85rem;"></select>
@@ -1370,7 +1370,7 @@
                     <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); border-radius:var(--radius-md); padding:0.75rem 1rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.75rem;">
                         <input type="checkbox" id="seqWriteBlockCheck" checked style="width:1.15rem; height:1.15rem; accent-color:#10b981; cursor:pointer;">
                         <div>
-                            <label for="seqWriteBlockCheck" style="font-size:0.85rem; font-weight:700; color:#34d399; cursor:pointer; display:block;">
+                            <label for="seqWriteBlockCheck" style="font-size:0.85rem; font-weight:700; color:#059669; cursor:pointer; display:block;">
                                 💾 Physical RFID Card Memory Writing (Mifare Sector 1 Block 4)
                             </label>
                             <span style="font-size:0.75rem; color:var(--text-muted);">
@@ -1412,7 +1412,7 @@
                             <span style="font-size:0.85rem; color:#fbbf24; font-weight:700;" id="seqTargetEmpId">ID: GTECH-SMT-0001</span>
                             <span style="font-size:0.8rem; color:var(--text-muted);" id="seqTargetDept">Dept: Operations</span>
                         </div>
-                        <p style="font-size:0.75rem; color:#34d399; margin:0.5rem 0 0 0;">
+                        <p style="font-size:0.75rem; color:#059669; margin:0.5rem 0 0 0;">
                             👉 Tap Card #<span id="seqTargetCardIndex">1</span> on physical machine <strong id="seqListeningMachineLabel">RFID-000001</strong> now
                         </p>
                     </div>

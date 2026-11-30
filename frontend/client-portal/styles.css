@@ -1,30 +1,30 @@
 /* ==============================================================================
    CLIENT TENANT PORTAL - DESIGN SYSTEM & STYLESHEET
-   Dynamic Feature Visibility | Sleek Dark Mode | Security Feedback
+   Dynamic Feature Visibility | Clean Enterprise Light | Security Feedback
    ============================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
 
 :root {
-    --bg-base: #06090e;
-    --bg-surface: #0c121d;
-    --bg-card: rgba(15, 23, 38, 0.85);
-    --bg-card-hover: rgba(22, 34, 56, 0.95);
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-accent: rgba(16, 185, 129, 0.35);
+    --bg-base: #f4f6f9;
+    --bg-surface: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f8fafc;
+    --border-subtle: #e2e8f0;
+    --border-accent: rgba(13, 148, 136, 0.35);
     
-    --primary: #10b981; /* Emerald green theme for Client Portal */
-    --primary-glow: rgba(16, 185, 129, 0.25);
-    --primary-dark: #059669;
+    --primary: #0d9488; /* Industrial Teal theme for Client Portal */
+    --primary-glow: rgba(13, 148, 136, 0.14);
+    --primary-dark: #0f766e;
     
-    --blue: #3b82f6;
-    --purple: #8b5cf6;
-    --cyan: #06b6d4;
-    --warning: #f59e0b;
-    --danger: #ef4444;
+    --blue: #0f4c81;
+    --purple: #4f46e5;
+    --cyan: #0284c7;
+    --warning: #d97706;
+    --danger: #dc2626;
 
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
     --text-muted: #64748b;
 
     --sidebar-width: 270px;
@@ -60,7 +60,7 @@ body {
     left: 20%;
     width: 600px;
     height: 600px;
-    background: radial-gradient(circle, rgba(16, 185, 129, 0.1) 0%, transparent 70%);
+    display: none;
     pointer-events: none;
     z-index: 0;
 }
@@ -71,7 +71,7 @@ body {
     right: 10%;
     width: 700px;
     height: 700px;
-    background: radial-gradient(circle, rgba(6, 182, 212, 0.08) 0%, transparent 70%);
+    display: none;
     pointer-events: none;
     z-index: 0;
 }
@@ -117,7 +117,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #06090e;
+    color: #ffffff;
     font-size: 1.25rem;
     font-weight: 800;
     box-shadow: 0 0 15px var(--primary-glow);
@@ -127,7 +127,7 @@ body {
     padding: 3px;
     border-radius: var(--radius-md, 10px);
     overflow: hidden;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 0 15px rgba(56, 189, 248, 0.3);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1), 0 0 0 1px #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -194,13 +194,13 @@ body {
 
 .nav-item:hover {
     color: var(--text-primary);
-    background: rgba(255, 255, 255, 0.04);
+    background: #f1f5f9;
 }
 
 .nav-item.active {
     color: var(--primary);
-    background: rgba(16, 185, 129, 0.1);
-    border-color: rgba(16, 185, 129, 0.25);
+    background: rgba(13, 148, 136, 0.08);
+    border-color: rgba(13, 148, 136, 0.22);
     font-weight: 600;
 }
 
@@ -252,7 +252,7 @@ body {
     width: 32px;
     height: 32px;
     border-radius: var(--radius-full);
-    background: linear-gradient(135deg, #059669, #0284c7);
+    background: linear-gradient(135deg, #0d9488, #0f4c81);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -306,7 +306,7 @@ body {
 /* Top Header Bar */
 .top-header {
     height: var(--header-height);
-    background: rgba(12, 18, 29, 0.75);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
@@ -325,7 +325,7 @@ body {
 }
 
 .device-select {
-    background: rgba(16, 24, 43, 0.95);
+    background: #ffffff;
     border: 1px solid var(--border-accent);
     color: var(--text-primary);
     padding: 0.5rem 1rem;
@@ -377,6 +377,7 @@ body {
 /* Card Panels */
 .card-panel {
     background: var(--bg-card);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     backdrop-filter: blur(12px);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
@@ -424,7 +425,7 @@ body {
 }
 
 .input-field {
-    background: rgba(6, 9, 14, 0.8);
+    background: #ffffff;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     color: var(--text-primary);
@@ -456,7 +457,7 @@ body {
 
 .btn-primary {
     background: var(--primary);
-    color: #06090e;
+    color: #ffffff;
     box-shadow: 0 0 12px var(--primary-glow);
 }
 
@@ -466,18 +467,18 @@ body {
 }
 
 .btn-secondary {
-    background: rgba(255, 255, 255, 0.05);
+    background: #ffffff;
     color: var(--text-primary);
     border-color: var(--border-subtle);
 }
 
 .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: #f1f5f9;
 }
 
 .btn-danger {
-    background: rgba(239, 68, 68, 0.15);
-    color: #f87171;
+    background: rgba(220, 38, 38, 0.08);
+    color: #dc2626;
     border-color: rgba(239, 68, 68, 0.3);
 }
 
@@ -499,7 +500,7 @@ body {
 }
 
 .data-table th {
-    background: rgba(255, 255, 255, 0.02);
+    background: #f8fafc;
     color: var(--text-muted);
     font-weight: 600;
     text-transform: uppercase;
@@ -518,7 +519,7 @@ body {
 }
 
 .data-table tr:hover td {
-    background: rgba(255, 255, 255, 0.02);
+    background: #f8fafc;
     color: var(--text-primary);
 }
 
@@ -555,7 +556,7 @@ body {
 .modal-overlay {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(4, 7, 13, 0.85);
+    background: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
@@ -577,7 +578,7 @@ body {
     border-radius: var(--radius-lg);
     width: 90%;
     max-width: 440px;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
     padding: 1.5rem;
 }
 
@@ -616,7 +617,7 @@ body {
     padding: 0.85rem 1.25rem;
     color: var(--text-primary);
     font-size: 0.85rem;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
     animation: slideIn 0.3s ease;
 }
 
@@ -629,7 +630,7 @@ body {
 /* Mobile Responsive Drawer Navigation & Layout */
 .mobile-hamburger-btn {
     display: none;
-    background: rgba(255, 255, 255, 0.06);
+    background: #f1f5f9;
     border: 1px solid var(--border-subtle);
     color: var(--text-primary);
     border-radius: var(--radius-sm, 8px);
@@ -644,12 +645,12 @@ body {
 }
 
 .mobile-hamburger-btn:active {
-    background: rgba(255, 255, 255, 0.15);
+    background: #e2e8f0;
 }
 
 .mobile-close-sidebar-btn {
     display: none;
-    background: rgba(255, 255, 255, 0.08);
+    background: #f1f5f9;
     border: 1px solid var(--border-subtle);
     color: var(--text-muted);
     font-size: 1.3rem;
@@ -669,7 +670,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
+    background: rgba(15, 23, 42, 0.45);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 998;
@@ -703,7 +704,7 @@ body {
         z-index: 1000 !important;
         transform: translateX(-100%) !important;
         transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1) !important;
-        box-shadow: 10px 0 35px rgba(0, 0, 0, 0.6) !important;
+        box-shadow: 10px 0 35px rgba(15, 23, 42, 0.15) !important;
     }
 
     .sidebar.mobile-open {
