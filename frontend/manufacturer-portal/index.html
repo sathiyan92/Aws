@@ -16,7 +16,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <link rel="stylesheet" href="styles.css?v=7.0">
+    <link rel="stylesheet" href="styles.css?v=8.0">
 </head>
 <body>
     <!-- Ambient Background Glows -->
@@ -27,12 +27,12 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="brand-icon logo-badge" style="width: 42px; height: 42px; min-width: 42px; background: #ffffff; padding: 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(15,23,42,0.1); border: 1px solid #e2e8f0; overflow: hidden;">
+                <div class="brand-icon logo-badge" style="width: 42px; height: 42px; min-width: 42px; background: #eef3e2; padding: 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(15,23,42,0.1); border: 1px solid #e2e8f0; overflow: hidden;">
                     <img src="gtech-icon.png" alt="G-TECH" style="width: 34px; height: 34px; object-fit: contain; display: block;">
                 </div>
                 <div class="brand-text">
-                    <h1 style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; margin: 0; color: var(--text-primary);">G-TECH</h1>
-                    <p style="font-size: 0.68rem; font-weight: 600; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.5px;">Automations & Vending</p>
+                    <h1 style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; margin: 0; color: #fbf9cb;">G-TECH</h1>
+                    <p style="font-size: 0.68rem; font-weight: 600; color: #f2f099; text-transform: uppercase; margin: 0; letter-spacing: 0.5px;">Automations & Vending</p>
                 </div>
                 <button type="button" class="mobile-close-sidebar-btn" onclick="closeMobileSidebar()" aria-label="Close Navigation">&times;</button>
             </div>
@@ -168,7 +168,7 @@
                 <section id="tab-overview" class="tab-pane active">
                     <!-- Quick Action Shortcuts -->
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
-                        <div style="background:linear-gradient(135deg, #ffffff 0%, #f2f099 100%); border:1px solid #9db788; box-shadow:0 2px 8px rgba(34,43,27,0.05); border-radius:var(--radius-md); padding:1.1rem; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="background:linear-gradient(135deg, #f2f099 0%, #eef3e2 100%); border:1px solid #9db788; box-shadow:0 2px 8px rgba(34,43,27,0.05); border-radius:var(--radius-md); padding:1.1rem; display:flex; justify-content:space-between; align-items:center;">
                             <div>
                                 <div style="font-weight:700; color:#3f4e32; font-size:0.95rem; display:flex; align-items:center; gap:0.4rem;">
                                     <span>📱</span> QR Code & UPI Settings
@@ -182,7 +182,7 @@
                             </button>
                         </div>
 
-                        <div style="background:#ffffff; border:1px solid #9db788; box-shadow:0 2px 8px rgba(34,43,27,0.05); border-radius:var(--radius-md); padding:1.1rem; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="background:#eef3e2; border:1px solid #9db788; box-shadow:0 2px 8px rgba(34,43,27,0.05); border-radius:var(--radius-md); padding:1.1rem; display:flex; justify-content:space-between; align-items:center;">
                             <div>
                                 <div style="font-weight:700; color:#5e724d; font-size:0.95rem; display:flex; align-items:center; gap:0.4rem;">
                                     <span>👤</span> Create Vendor Login & Password
@@ -196,7 +196,7 @@
                             </button>
                         </div>
 
-                        <div style="background:#ffffff; border:1px solid #9db788; box-shadow:0 2px 8px rgba(34,43,27,0.05); border-radius:var(--radius-md); padding:1.1rem; display:flex; justify-content:space-between; align-items:center;">
+                        <div style="background:#eef3e2; border:1px solid #9db788; box-shadow:0 2px 8px rgba(34,43,27,0.05); border-radius:var(--radius-md); padding:1.1rem; display:flex; justify-content:space-between; align-items:center;">
                             <div>
                                 <div style="font-weight:700; color:#5e724d; font-size:0.95rem; display:flex; align-items:center; gap:0.4rem;">
                                     <span>🔑</span> Change Account Password
@@ -450,7 +450,7 @@
                             </div>
                             <div style="display:flex; align-items:center; gap:0.75rem;">
                                 <label style="font-size:0.8rem; font-weight:600; color:var(--text-secondary); white-space:nowrap;">Target Machine:</label>
-                                <select id="pageQrTargetDevice" class="input-field" style="width:160px; font-weight:700; color:var(--primary); background:#ffffff;" onchange="loadPageQrDeviceConfig(this.value)">
+                                <select id="pageQrTargetDevice" class="input-field" style="width:160px; font-weight:700; color:var(--primary); background:#fbf9cb;" onchange="loadPageQrDeviceConfig(this.value)">
                                     <option value="VM-000001">VM-000001</option>
                                 </select>
                             </div>
@@ -765,7 +765,7 @@
                         </div>
 
                         <!-- Calendar Date Range & Filter Bar -->
-                        <div style="background: #fefef6; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: flex-end;">
+                        <div style="background: #eef3e2; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: flex-end;">
                             <div>
                                 <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Start Date (Calendar):</label>
                                 <input type="date" id="adminRfidStartDate" class="input-field" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
@@ -882,7 +882,7 @@
                     </div>
 
                     <!-- Quick Push Card: Select Device & Upload .bin from Laptop -->
-                    <div class="card-panel" style="margin-bottom: 2rem; border-color: #9db788; background: #ffffff;">
+                    <div class="card-panel" style="margin-bottom: 2rem; border-color: #9db788; background: #eef3e2;">
                         <div class="panel-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 0.85rem;">
                             <div>
                                 <h3 style="display:flex; align-items:center; gap:0.5rem; font-size:1.1rem; color:var(--text-primary);">
@@ -1744,7 +1744,7 @@
             <button class="modal-close" onclick="window.location.replace('/')" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; line-height: 1;">&times;</button>
             
             <!-- G-TECH Brand Showcase Card -->
-            <div style="background: #ffffff; border-radius: 14px; padding: 12px 18px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,0.35); margin-bottom: 1.25rem;">
+            <div style="background: #eef3e2; border-radius: 14px; padding: 12px 18px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,0.35); margin-bottom: 1.25rem;">
                 <img src="gtech-logo.png" alt="G-TECH Automations / Robotics / Vending" style="width: 170px; height: auto; max-height: 135px; object-fit: contain; display: block; margin: 0 auto;">
             </div>
 
@@ -1874,7 +1874,7 @@
             document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"><\/script>');
         }
     </script>
-    <script src="app.js?v=14.0"></script>
+    <script src="app.js?v=15.0"></script>
 
     <!-- Modal: Admin Add Single Card -->
     <div class="modal-overlay" id="modalAdminRfidAddCard">

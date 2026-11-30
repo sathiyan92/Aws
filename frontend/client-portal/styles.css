@@ -7,10 +7,10 @@
 
 :root {
     --bg-base: #fbf9cb;
-    --bg-surface: #fefef6;
-    --bg-card: #ffffff;
-    --bg-card-hover: #fdfce6;
-    --border-subtle: rgba(124, 147, 104, 0.26);
+    --bg-surface: #7c9368;
+    --bg-card: #eef3e2;
+    --bg-card-hover: #e2ebd0;
+    --border-subtle: rgba(124, 147, 104, 0.35);
     --border-accent: #7c9368;
     
     --primary: #7c9368; /* Sage Green theme for Client Portal */
@@ -147,12 +147,12 @@ body {
     font-weight: 700;
     letter-spacing: 0.5px;
     text-transform: uppercase;
-    color: var(--text-primary);
+    color: #fbf9cb;
 }
 
 .brand-text p {
     font-size: 0.7rem;
-    color: var(--primary);
+    color: #f2f099;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -173,7 +173,7 @@ body {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 1.2px;
-    color: var(--text-muted);
+    color: rgba(251, 249, 203, 0.72);
     padding: 0.75rem 0.75rem 0.25rem 0.75rem;
 }
 
@@ -183,7 +183,7 @@ body {
     gap: 0.75rem;
     padding: 0.7rem 0.85rem;
     border-radius: var(--radius-md);
-    color: var(--text-secondary);
+    color: #fbf9cb;
     text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
@@ -193,15 +193,15 @@ body {
 }
 
 .nav-item:hover {
-    color: var(--text-primary);
-    background: rgba(157, 183, 136, 0.18);
+    color: #ffffff;
+    background: rgba(251, 249, 203, 0.16);
 }
 
 .nav-item.active {
-    color: var(--primary);
-    background: rgba(157, 183, 136, 0.28);
-    border-color: #9db788;
-    font-weight: 600;
+    color: #222b1b;
+    background: #f2f099;
+    border-color: #f2f099;
+    font-weight: 700;
 }
 
 /* DYNAMIC VISIBILITY CLASS: Completely hides controls when module is disabled */
@@ -223,7 +223,7 @@ body {
 
 .sidebar-footer {
     padding: 0.85rem 1rem;
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid rgba(251, 249, 203, 0.22);
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
@@ -271,7 +271,7 @@ body {
 .user-meta .name {
     font-size: 0.8rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: #fbf9cb;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -279,7 +279,7 @@ body {
 
 .user-meta .role {
     font-size: 0.65rem;
-    color: var(--primary);
+    color: #f2f099;
     font-weight: 500;
     white-space: nowrap;
     overflow: hidden;
@@ -306,7 +306,7 @@ body {
 /* Top Header Bar */
 .top-header {
     height: var(--header-height);
-    background: rgba(254, 254, 246, 0.94);
+    background: rgba(242, 240, 153, 0.94);
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
@@ -425,7 +425,7 @@ body {
 }
 
 .input-field {
-    background: #ffffff;
+    background: #fbf9cb;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-md);
     color: var(--text-primary);
@@ -467,13 +467,13 @@ body {
 }
 
 .btn-secondary {
-    background: #ffffff;
-    color: var(--text-primary);
-    border-color: var(--border-subtle);
+    background: #f2f099;
+    color: #222b1b;
+    border-color: #9db788;
 }
 
 .btn-secondary:hover {
-    background: rgba(157, 183, 136, 0.18);
+    background: #e6e380;
 }
 
 .btn-danger {
@@ -500,8 +500,8 @@ body {
 }
 
 .data-table th {
-    background: rgba(242, 240, 153, 0.25);
-    color: var(--text-muted);
+    background: rgba(157, 183, 136, 0.35);
+    color: #222b1b;
     font-weight: 600;
     text-transform: uppercase;
     font-size: 0.68rem;
@@ -519,7 +519,7 @@ body {
 }
 
 .data-table tr:hover td {
-    background: rgba(242, 240, 153, 0.25);
+    background: #e2ebd0;
     color: var(--text-primary);
 }
 
@@ -573,7 +573,7 @@ body {
 }
 
 .modal-container {
-    background: var(--bg-surface);
+    background: #fbf9cb;
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     width: 90%;
@@ -610,7 +610,7 @@ body {
 }
 
 .toast {
-    background: var(--bg-surface);
+    background: #eef3e2;
     border: 1px solid var(--border-subtle);
     border-left: 4px solid var(--primary);
     border-radius: var(--radius-md);

@@ -17,7 +17,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
 
-    <link rel="stylesheet" href="styles.css?v=7.0">
+    <link rel="stylesheet" href="styles.css?v=8.0">
 </head>
 <body>
     <div class="ambient-glow-1"></div>
@@ -27,12 +27,12 @@
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="brand-icon logo-badge" style="width: 42px; height: 42px; min-width: 42px; background: #ffffff; padding: 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(15,23,42,0.1); border: 1px solid #e2e8f0; overflow: hidden;">
+                <div class="brand-icon logo-badge" style="width: 42px; height: 42px; min-width: 42px; background: #eef3e2; padding: 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 4px rgba(15,23,42,0.1); border: 1px solid #e2e8f0; overflow: hidden;">
                     <img src="gtech-icon.png" alt="G-TECH" style="width: 34px; height: 34px; object-fit: contain; display: block;">
                 </div>
                 <div class="brand-text">
-                    <h1 id="clientBrandTitle" style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; margin: 0; color: var(--text-primary);">G-TECH</h1>
-                    <p id="tenantSubTitle" style="font-size: 0.68rem; font-weight: 600; color: var(--primary); text-transform: uppercase; margin: 0; letter-spacing: 0.5px;">Automations & Vending</p>
+                    <h1 id="clientBrandTitle" style="font-size: 1.15rem; font-weight: 800; letter-spacing: 0.5px; margin: 0; color: #fbf9cb;">G-TECH</h1>
+                    <p id="tenantSubTitle" style="font-size: 0.68rem; font-weight: 600; color: #f2f099; text-transform: uppercase; margin: 0; letter-spacing: 0.5px;">Automations & Vending</p>
                 </div>
                 <button type="button" class="mobile-close-sidebar-btn" onclick="closeMobileSidebar()" aria-label="Close Navigation">&times;</button>
             </div>
@@ -47,7 +47,7 @@
                 <div class="nav-section-title" id="moduleNavHeader">Device Feature Modules</div>
                 
                 <!-- QR & UPI Settings Navigation Item -->
-                <a class="nav-item" data-tab="tab-qr" id="navQR" style="color:#f59e0b; font-weight:700;">
+                <a class="nav-item" data-tab="tab-qr" id="navQR" style="color:#f2f099; font-weight:700;">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                     <span>📱 QR & UPI Settings</span>
                 </a>
@@ -183,7 +183,7 @@
                                         <button type="button" class="btn btn-primary" onclick="applyFleetQuickQrToDevice()" style="white-space: nowrap; padding: 0.45rem 1rem; font-size: 0.85rem;">⚡ Sync to Machine</button>
                                     </div>
                                 </div>
-                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fefef6; overflow: hidden; flex-shrink: 0;">
+                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #eef3e2; overflow: hidden; flex-shrink: 0;">
                                     <img id="fleetSlotQuickQrPreview" src="" alt="QR Preview" style="max-width: 100%; max-height: 100%; display: none; object-fit: contain;">
                                     <span id="fleetSlotQuickQrPlaceholder" style="font-size: 0.65rem; color: var(--text-muted); text-align: center; padding: 0.4rem;">No Custom QR</span>
                                 </div>
@@ -219,15 +219,15 @@
                             </div>
                         </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; font-size: 0.825rem; color: var(--text-secondary);">
-                            <div style="background: #fefef6; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                            <div style="background: #eef3e2; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
                                 <h4 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.9rem;">1. Dynamic UI Customization</h4>
                                 <p>When you select a machine above, the navigation tabs and configuration forms dynamically adjust. If a machine only has QR payments, coin settings are completely hidden.</p>
                             </div>
-                            <div style="background: #fefef6; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                            <div style="background: #eef3e2; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
                                 <h4 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.9rem;">2. Server-Side Policy Guards</h4>
                                 <p>Frontend hiding is not our security perimeter. Every API endpoint enforces <code>require_device_module</code> dependencies, rejecting disabled features with <strong>HTTP 403 Forbidden</strong>.</p>
                             </div>
-                            <div style="background: #fefef6; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+                            <div style="background: #eef3e2; padding: 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
                                 <h4 style="color: var(--text-primary); margin-bottom: 0.5rem; font-size: 0.9rem;">3. Zero-Firmware Recompilation</h4>
                                 <p>Hardware prices, pulse ratios, and active modules are managed as versioned configuration records. Updating them notifies the device without touching C/C++ firmware.</p>
                             </div>
@@ -379,7 +379,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div style="width: 130px; height: 130px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fefef6; overflow: hidden;">
+                                    <div style="width: 130px; height: 130px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #eef3e2; overflow: hidden;">
                                         <img id="clientQrImagePreview" src="" alt="QR Preview" style="max-width: 100%; max-height: 100%; display: none; object-fit: contain;">
                                         <span id="clientQrPlaceholder" style="font-size: 0.7rem; color: var(--text-muted); text-align: center; padding: 0.5rem;">No QR Image</span>
                                     </div>
@@ -418,7 +418,7 @@
                                         <button type="button" class="btn btn-primary" onclick="applyClientQuickQrToDevice()" style="white-space: nowrap; padding: 0.45rem 1rem; font-size: 0.85rem;">⚡ Sync to Machine</button>
                                     </div>
                                 </div>
-                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #fefef6; overflow: hidden; flex-shrink: 0;">
+                                <div style="width: 110px; height: 110px; border: 1px solid var(--border-subtle); border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #eef3e2; overflow: hidden; flex-shrink: 0;">
                                     <img id="clientSlotQuickQrPreview" src="" alt="QR Preview" style="max-width: 100%; max-height: 100%; display: none; object-fit: contain;">
                                     <span id="clientSlotQuickQrPlaceholder" style="font-size: 0.65rem; color: var(--text-muted); text-align: center; padding: 0.4rem;">No Custom QR</span>
                                 </div>
@@ -667,7 +667,7 @@
                         </div>
 
                         <!-- Calendar Date Range & Filter Bar -->
-                        <div style="background: #fefef6; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
+                        <div style="background: #eef3e2; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;">
                             <div>
                                 <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.25rem;">Start Date (Calendar):</label>
                                 <input type="date" id="rfidReportStartDate" class="input-field" style="font-size: 0.85rem; padding: 0.4rem 0.6rem;">
@@ -1171,7 +1171,7 @@
     <div class="modal-overlay" id="loginModal">
         <div class="modal-container" style="max-width: 400px; text-align: center; position: relative; padding: 2rem 1.75rem 1.5rem 1.75rem;">
             <!-- G-TECH Brand Showcase Card -->
-            <div style="background: #ffffff; border-radius: 14px; padding: 12px 18px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,0.35); margin-bottom: 1.25rem;">
+            <div style="background: #eef3e2; border-radius: 14px; padding: 12px 18px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(0,0,0,0.35); margin-bottom: 1.25rem;">
                 <img src="gtech-logo.png" alt="G-TECH Automations / Robotics / Vending" style="width: 170px; height: auto; max-height: 135px; object-fit: contain; display: block; margin: 0 auto;">
             </div>
 
@@ -1228,7 +1228,7 @@
             document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"><\/script>');
         }
     </script>
-    <script src="app.js?v=14.0"></script>
+    <script src="app.js?v=15.0"></script>
     <!-- Modal: Change Password (Client Vendor) -->
     <div id="modalClientChangePassword" class="modal-overlay hidden">
         <div class="modal-container" style="max-width: 400px;">
@@ -1289,7 +1289,7 @@
             <div style="padding: 1.25rem;">
                 <!-- Configuration View -->
                 <div id="seqProgrammerConfigView">
-                    <div style="background: #fefef6; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+                    <div style="background: #eef3e2; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
                         <div style="margin-bottom: 0.75rem;">
                             <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">Target RFID Machine:</label>
                             <select id="seqProgrammerDeviceSelect" class="input-field" style="width:100%; font-size:0.85rem;"></select>

@@ -1,8 +1,8 @@
 /* G-TECH Public Website & Compliance Stylesheet */
 :root {
     --bg-dark: #fbf9cb;
-    --bg-card: #ffffff;
-    --bg-card-hover: #fdfce6;
+    --bg-card: #eef3e2;
+    --bg-card-hover: #e2ebd0;
     --border-subtle: rgba(124, 147, 104, 0.28);
     --primary: #7c9368;
     --primary-light: #5e724d;
@@ -45,7 +45,7 @@ body {
 
 /* Navigation Header */
 .site-header {
-    background: rgba(254, 254, 246, 0.95);
+    background: #7c9368;
     backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-subtle);
     position: sticky;
@@ -65,7 +65,7 @@ body {
     align-items: center;
     gap: 0.75rem;
     text-decoration: none;
-    color: var(--text-primary);
+    color: #fbf9cb;
 }
 
 .brand-logo {
@@ -94,7 +94,7 @@ body {
 
 .brand-sub {
     font-size: 0.7rem;
-    color: var(--primary-light);
+    color: #f2f099;
     font-weight: 600;
     text-transform: uppercase;
 }
@@ -107,7 +107,7 @@ body {
 }
 
 .nav-links a {
-    color: var(--text-secondary);
+    color: #fbf9cb;
     text-decoration: none;
     font-size: 0.9rem;
     font-weight: 600;
@@ -200,8 +200,8 @@ body {
 }
 
 .btn-secondary {
-    background: #ffffff; border: 1px solid #9db788;
-    color: var(--text-primary);
+    background: #f2f099; border: 1px solid #9db788;
+    color: #222b1b;
     border: 1px solid var(--border-subtle);
 }
 
@@ -268,7 +268,7 @@ body {
 
 /* Business Details Box (Mandatory for PhonePe PG) */
 .business-info-box {
-    background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    background: #eef3e2; box-shadow: 0 1px 3px rgba(34, 43, 27, 0.06);
     border: 1px solid #e2e8f0;
     border-radius: var(--radius-lg);
     padding: 2rem;
@@ -372,8 +372,9 @@ body {
 
 /* Site Footer */
 .site-footer {
-    background: #ffffff;
-    border-top: 1px solid var(--border-subtle);
+    background: #7c9368;
+    color: #fbf9cb;
+    border-top: 1px solid #5e724d;
     padding: 3.5rem 0 1.5rem;
     margin-top: auto;
 }
@@ -482,8 +483,8 @@ body {
 }
 
 .signin-card {
-    background: #ffffff;
-    border: 1px solid var(--border-subtle);
+    background: #eef3e2;
+    border: 1px solid #9db788;
     border-radius: var(--radius-lg);
     padding: 2rem;
     box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
@@ -522,7 +523,7 @@ body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.4rem;
-    background: rgba(157, 183, 136, 0.2);
+    background: #fbf9cb;
     padding: 0.3rem;
     border-radius: var(--radius-sm);
     margin-bottom: 1.25rem;
@@ -569,8 +570,8 @@ body {
 
 .signin-input {
     width: 100%;
-    background: #ffffff;
-    border: 1px solid #9db788;
+    background: #fbf9cb;
+    border: 1px solid #7c9368;
     border-radius: var(--radius-sm);
     padding: 0.7rem 0.9rem;
     color: #222b1b;
@@ -697,7 +698,7 @@ body {
 
 .pricing-card.featured {
     border-color: var(--primary-light);
-    background: linear-gradient(180deg, rgba(242, 240, 153, 0.45) 0%, #ffffff 55%);
+    background: linear-gradient(180deg, #f2f099 0%, #eef3e2 65%);
     box-shadow: 0 10px 25px rgba(124, 147, 104, 0.16);
 }
 

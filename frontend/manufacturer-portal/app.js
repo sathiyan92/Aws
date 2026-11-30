@@ -3056,7 +3056,7 @@ async function loadDiscoveryQueue() {
         if (countEl) countEl.innerText = items.length;
 
         container.innerHTML = items.map(item => `
-            <div style="display:flex; justify-content:space-between; align-items:center; background:#fefef6; border:1px solid rgba(124, 147, 104, 0.26); border-radius:8px; padding:0.85rem 1.15rem; flex-wrap:wrap; gap:0.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#eef3e2; border:1px solid rgba(124, 147, 104, 0.26); border-radius:8px; padding:0.85rem 1.15rem; flex-wrap:wrap; gap:0.75rem;">
                 <div>
                     <div style="display:flex; align-items:center; gap:0.6rem;">
                         <span style="font-family:monospace; font-weight:700; font-size:1.05rem; color:#fff; letter-spacing:0.5px;">${item.mac_address}</span>
