@@ -542,7 +542,6 @@ class _OperationsScreenState extends State<OperationsScreen> {
               ),
             ],
           ),
-        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
           ElevatedButton(
