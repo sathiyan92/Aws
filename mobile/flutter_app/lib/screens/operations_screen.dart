@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import 'login_screen.dart';
+import 'rfid_screen.dart';
 
 class OperationsScreen extends StatefulWidget {
   const OperationsScreen({super.key});
@@ -1081,6 +1082,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
                   if (_currentTabIndex == 2) _buildOtaHubTab(),
                   if (_currentTabIndex == 3) _buildDiscoveryTab(),
                   if (_currentTabIndex == 4) _buildClientsTab(),
+                  if (_currentTabIndex == 5) RfidManagementPanel(devices: _devices),
                 ],
               ),
             ),
@@ -1117,6 +1119,10 @@ class _OperationsScreenState extends State<OperationsScreen> {
           const BottomNavigationBarItem(
             icon: Icon(Icons.business),
             label: 'Vendors',
+          ),
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.credit_card),
+            label: 'RFID',
           ),
         ],
       ),

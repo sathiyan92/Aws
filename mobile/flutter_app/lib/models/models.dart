@@ -341,3 +341,82 @@ class ClientModel {
   @override
   int get hashCode => id.hashCode;
 }
+
+class RfidCardModel {
+  final String id;
+  final String? clientId;
+  final String? deviceId;
+  final String deviceCode;
+  final String cardUid;
+  final String username;
+  final String? department;
+  final int dailyLimit;
+  final int usedToday;
+  final bool isActive;
+  final String? notes;
+
+  RfidCardModel({
+    required this.id,
+    this.clientId,
+    this.deviceId,
+    required this.deviceCode,
+    required this.cardUid,
+    required this.username,
+    this.department,
+    required this.dailyLimit,
+    required this.usedToday,
+    required this.isActive,
+    this.notes,
+  });
+
+  factory RfidCardModel.fromJson(Map<String, dynamic> json) {
+    return RfidCardModel(
+      id: json['id']?.toString() ?? '',
+      clientId: json['client_id']?.toString(),
+      deviceId: json['device_id']?.toString(),
+      deviceCode: json['device_code']?.toString() ?? 'All Tenant Machines',
+      cardUid: json['card_uid']?.toString() ?? '',
+      username: json['username']?.toString() ?? 'User',
+      department: json['department']?.toString(),
+      dailyLimit: (json['daily_limit'] is num) ? (json['daily_limit'] as num).toInt() : 1,
+      usedToday: (json['used_today'] is num) ? (json['used_today'] as num).toInt() : 0,
+      isActive: json['is_active'] != false,
+      notes: json['notes']?.toString(),
+    );
+  }
+}
+
+class RfidLogModel {
+  final String id;
+  final String timestamp;
+  final String deviceCode;
+  final String cardUid;
+  final String username;
+  final String? department;
+  final String status;
+  final String? notes;
+
+  RfidLogModel({
+    required this.id,
+    required this.timestamp,
+    required this.deviceCode,
+    required this.cardUid,
+    required this.username,
+    this.department,
+    required this.status,
+    this.notes,
+  });
+
+  factory RfidLogModel.fromJson(Map<String, dynamic> json) {
+    return RfidLogModel(
+      id: json['id']?.toString() ?? '',
+      timestamp: json['timestamp']?.toString() ?? '',
+      deviceCode: json['device_code']?.toString() ?? '',
+      cardUid: json['card_uid']?.toString() ?? '',
+      username: json['username']?.toString() ?? '',
+      department: json['department']?.toString(),
+      status: json['status']?.toString() ?? '',
+      notes: json['notes']?.toString(),
+    );
+  }
+}

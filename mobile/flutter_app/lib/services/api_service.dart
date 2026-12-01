@@ -513,4 +513,156 @@ class ApiService {
         .timeout(const Duration(seconds: 10));
     return res.statusCode >= 200 && res.statusCode < 300;
   }
+
+  // ===========================================================================
+  // RFID VENDING: Cards, Machine Policy, Cloud Watermarker & Tap Reports
+  // ===========================================================================
+
+  Future<List<RfidCardModel>> getRfidCards({String? deviceId, String? search}) async {
+    final params = <String, String>{};
+    if (deviceId != null && deviceId.isNotEmpty) params['device_id'] = deviceId;
+    if (search != null && search.trim().isNotEmpty) params['search'] = search.trim();
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidCards}').replace(queryParameters: params.isEmpty ? null : params);
+    try {
+      final res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final list = (data['cards'] is List) ? data['cards'] as List : [];
+        return list.map((e) => RfidCardModel.fromJson(e)).toList();
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  Future<void> createRfidCard({
+    required String cardUid,
+    required String username,
+    String? department,
+    int dailyLimit = 1,
+    String? deviceId,
+    String? clientId,
+  }) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidCards}');
+    final body = <String, dynamic>{
+      'card_uid': cardUid.trim().toUpperCase(),
+      'username': username.trim(),
+      'daily_limit': dailyLimit,
+      'is_active': true,
+    };
+    if (department != null && department.trim().isNotEmpty) body['department'] = department.trim();
+    if (deviceId != null && deviceId.isNotEmpty) body['device_id'] = deviceId;
+    if (clientId != null && clientId.isNotEmpty) body['client_id'] = clientId;
+
+    final res = await http.post(uri, headers: _headers(), body: jsonEncode(body))
+        .timeout(const Duration(seconds: 12));
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      final data = jsonDecode(res.body);
+      throw Exception(data['detail'] ?? 'Failed to add RFID card');
+    }
+  }
+
+  Future<bool> updateRfidCard(String cardId, {bool? isActive, int? dailyLimit, String? username, String? department}) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidCard(cardId)}');
+    final body = <String, dynamic>{};
+    if (isActive != null) body['is_active'] = isActive;
+    if (dailyLimit != null) body['daily_limit'] = dailyLimit;
+    if (username != null) body['username'] = username;
+    if (department != null) body['department'] = department;
+
+    final res = await http.put(uri, headers: _headers(), body: jsonEncode(body))
+        .timeout(const Duration(seconds: 10));
+    return res.statusCode >= 200 && res.statusCode < 300;
+  }
+
+  Future<bool> deleteRfidCard(String cardId) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidCard(cardId)}');
+    final res = await http.delete(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+    return res.statusCode >= 200 && res.statusCode < 300;
+  }
+
+  Future<Map<String, dynamic>> getRfidPolicy(String deviceId) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidPolicy(deviceId)}');
+    try {
+      final res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+      if (res.statusCode == 200) {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      }
+    } catch (_) {}
+    return {'card_policy': 'VENDOR_ONLY', 'vendor_prefix': 'GTECH'};
+  }
+
+  Future<bool> updateRfidPolicy(String deviceId, String cardPolicy, {String vendorPrefix = 'GTECH'}) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidPolicy(deviceId)}');
+    final res = await http.post(
+      uri,
+      headers: _headers(),
+      body: jsonEncode({
+        'card_policy': cardPolicy,
+        'vendor_prefix': vendorPrefix.trim().toUpperCase(),
+      }),
+    ).timeout(const Duration(seconds: 12));
+    return res.statusCode >= 200 && res.statusCode < 300;
+  }
+
+  Future<Map<String, dynamic>> getRfidEnrollQueue(String deviceId) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidEnrollQueue(deviceId)}');
+    try {
+      final res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+      if (res.statusCode == 200) {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      }
+    } catch (_) {}
+    return {'active': false, 'total': 0, 'completed': 0, 'remaining': 0};
+  }
+
+  Future<Map<String, dynamic>> startRfidEnrollQueue(
+    String deviceId, {
+    required int count,
+    String vendorPrefix = 'GTECH',
+    String clientCode = 'USR',
+    int dailyLimit = 1,
+    bool writeToRfidBlock = true,
+  }) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidEnrollQueue(deviceId)}');
+    final res = await http.post(
+      uri,
+      headers: _headers(),
+      body: jsonEncode({
+        'count': count,
+        'vendor_prefix': vendorPrefix.trim().toUpperCase(),
+        'client_code': clientCode.trim().toUpperCase(),
+        'start_number': 1,
+        'pad_digits': 4,
+        'daily_limit': dailyLimit,
+        'write_to_rfid_block': writeToRfidBlock,
+      }),
+    ).timeout(const Duration(seconds: 15));
+    final data = jsonDecode(res.body);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return data as Map<String, dynamic>;
+    }
+    throw Exception(data['detail'] ?? 'Failed to start cloud watermark queue');
+  }
+
+  Future<bool> cancelRfidEnrollQueue(String deviceId) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidEnrollQueueCancel(deviceId)}');
+    final res = await http.post(uri, headers: _headers()).timeout(const Duration(seconds: 10));
+    return res.statusCode >= 200 && res.statusCode < 300;
+  }
+
+  Future<List<RfidLogModel>> getRfidReports({String? deviceId, String? search}) async {
+    final params = <String, String>{'limit': '100'};
+    if (deviceId != null && deviceId.isNotEmpty) params['device_id'] = deviceId;
+    if (search != null && search.trim().isNotEmpty) params['search'] = search.trim();
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidReports}').replace(queryParameters: params);
+    try {
+      final res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 12));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final list = (data['logs'] is List) ? data['logs'] as List : [];
+        return list.map((e) => RfidLogModel.fromJson(e)).toList();
+      }
+    } catch (_) {}
+    return [];
+  }
 }

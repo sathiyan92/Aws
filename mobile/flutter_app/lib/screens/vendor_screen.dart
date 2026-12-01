@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../services/api_service.dart';
 import 'login_screen.dart';
+import 'rfid_screen.dart';
 
 class VendorScreen extends StatefulWidget {
   const VendorScreen({super.key});
@@ -238,6 +239,15 @@ class _VendorScreenState extends State<VendorScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.credit_card, color: Color(0xFF38BDF8)),
+            tooltip: 'RFID Cards & Policy',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => RfidScreen(devices: _devices)),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh, color: Colors.white70),
             onPressed: _isLoading ? null : _loadVendorData,

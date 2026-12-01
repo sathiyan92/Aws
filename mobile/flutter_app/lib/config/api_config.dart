@@ -36,4 +36,12 @@ class ApiConfig {
   // Test Dispense
   static String deviceDispense(String deviceId) => '/devices/$deviceId/dispense';
   static String deviceConfig(String deviceId) => '/devices/$deviceId/config';
+
+  // RFID Vending, Cards, Policy & Cloud Watermarker
+  static const String rfidCards = '/rfid-vending/cards';
+  static String rfidCard(String cardId) => '/rfid-vending/cards/$cardId';
+  static String rfidPolicy(String deviceId) => '/rfid-vending/devices/$deviceId/policy';
+  static String rfidEnrollQueue(String deviceId) => '/rfid-vending/devices/$deviceId/enroll-queue';
+  static String rfidEnrollQueueCancel(String deviceId) => '/rfid-vending/devices/$deviceId/enroll-queue/cancel';
+  static const String rfidReports = '/rfid-vending/reports';
 }
