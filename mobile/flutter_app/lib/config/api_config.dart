@@ -40,8 +40,13 @@ class ApiConfig {
   // RFID Vending, Cards, Policy & Cloud Watermarker
   static const String rfidCards = '/rfid-vending/cards';
   static String rfidCard(String cardId) => '/rfid-vending/cards/$cardId';
+  static const String rfidBulkUpload = '/rfid-vending/bulk-upload';
+  static const String rfidBatchGenerate = '/rfid-vending/batch-generate';
+  static String rfidEnrollMode(String deviceId) => '/rfid-vending/devices/$deviceId/enroll-mode';
+  static String rfidEnrollStatus(String deviceId) => '/rfid-vending/devices/$deviceId/enroll-status';
   static String rfidPolicy(String deviceId) => '/rfid-vending/devices/$deviceId/policy';
   static String rfidEnrollQueue(String deviceId) => '/rfid-vending/devices/$deviceId/enroll-queue';
   static String rfidEnrollQueueCancel(String deviceId) => '/rfid-vending/devices/$deviceId/enroll-queue/cancel';
   static const String rfidReports = '/rfid-vending/reports';
+  static const String rfidReportsExport = '/rfid-vending/reports/export';
 }

@@ -59,6 +59,7 @@ class DeviceModel {
   final bool isOnline;
   final String? lastSeen;
   final bool stockManagementEnabled;
+  final bool rfidEnabled;
 
   DeviceModel({
     required this.id,
@@ -80,6 +81,7 @@ class DeviceModel {
     required this.isOnline,
     this.lastSeen,
     this.stockManagementEnabled = true,
+    this.rfidEnabled = false,
   });
 
   factory DeviceModel.fromJson(Map<String, dynamic> json) {
@@ -90,6 +92,7 @@ class DeviceModel {
     String mode = 'BOTH';
     bool qrEnabled = true;
     bool coinEnabled = true;
+    bool rfidModEnabled = false;
 
     if (json['modules'] is List) {
       for (final m in json['modules']) {
@@ -104,6 +107,8 @@ class DeviceModel {
           coinEnabled = isEnabled;
           if (cfg['coin_price'] is num) coin = (cfg['coin_price'] as num).toDouble();
           if (cfg['price'] is num) coin = (cfg['price'] as num).toDouble();
+        } else if (code == 'RFID_ACCESS') {
+          rfidModEnabled = isEnabled;
         } else if (code == 'INVENTORY' || code == 'STOCK') {
           if (cfg['current_stock'] is num) stock = (cfg['current_stock'] as num).toInt();
           if (cfg['max_stock'] is num) maxStk = (cfg['max_stock'] as num).toInt();
@@ -146,6 +151,7 @@ class DeviceModel {
       isOnline: online,
       lastSeen: json['last_heartbeat_at'] ?? json['last_seen'],
       stockManagementEnabled: json['stock_management_enabled'] != false,
+      rfidEnabled: rfidModEnabled || (json['device_id']?.toString().toUpperCase().contains('RFID') ?? false),
     );
   }
 

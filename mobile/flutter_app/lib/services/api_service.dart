@@ -628,6 +628,7 @@ class ApiService {
       uri,
       headers: _headers(),
       body: jsonEncode({
+        'device_id': deviceId,
         'count': count,
         'vendor_prefix': vendorPrefix.trim().toUpperCase(),
         'client_code': clientCode.trim().toUpperCase(),
@@ -664,5 +665,94 @@ class ApiService {
       }
     } catch (_) {}
     return [];
+  }
+
+  // Method A: Bulk Upload CSV
+  Future<Map<String, dynamic>> bulkUploadRfidCsv(String csvContent, {String? deviceId, String? clientId}) async {
+    final params = <String, String>{};
+    if (deviceId != null && deviceId.isNotEmpty) params['device_id'] = deviceId;
+    if (clientId != null && clientId.isNotEmpty) params['client_id'] = clientId;
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidBulkUpload}').replace(queryParameters: params.isEmpty ? null : params);
+
+    final request = http.MultipartRequest('POST', uri);
+    if (_token != null && _token!.isNotEmpty) {
+      request.headers['Authorization'] = 'Bearer $_token';
+    }
+    request.files.add(http.MultipartFile.fromString('file', csvContent, filename: 'rfid_cards.csv'));
+
+    final streamed = await request.send().timeout(const Duration(seconds: 20));
+    final body = await streamed.stream.bytesToString();
+    final data = jsonDecode(body);
+    if (streamed.statusCode >= 200 && streamed.statusCode < 300) {
+      return data as Map<String, dynamic>;
+    }
+    throw Exception(data['detail'] ?? 'Bulk upload failed');
+  }
+
+  // Method B: Batch Range Generate
+  Future<Map<String, dynamic>> batchGenerateRfidCards({
+    String? deviceId,
+    String? clientId,
+    required String prefix,
+    required String uidPrefix,
+    required int startNum,
+    required int endNum,
+    int dailyLimit = 1,
+    String department = 'Batch Generated',
+  }) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidBatchGenerate}');
+    final body = <String, dynamic>{
+      'prefix': prefix.trim(),
+      'uid_prefix': uidPrefix.trim().toUpperCase(),
+      'start_num': startNum,
+      'end_num': endNum,
+      'pad_digits': 4,
+      'department': department.trim(),
+      'daily_limit': dailyLimit,
+    };
+    if (deviceId != null && deviceId.isNotEmpty) body['device_id'] = deviceId;
+    if (clientId != null && clientId.isNotEmpty) body['client_id'] = clientId;
+
+    final res = await http.post(uri, headers: _headers(), body: jsonEncode(body))
+        .timeout(const Duration(seconds: 20));
+    final data = jsonDecode(res.body);
+    if (res.statusCode >= 200 && res.statusCode < 300) {
+      return data as Map<String, dynamic>;
+    }
+    throw Exception(data['detail'] ?? 'Batch generate failed');
+  }
+
+  // Method C: Live Tap Enroll Mode
+  Future<bool> toggleRfidEnrollMode(String deviceId, bool enabled) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidEnrollMode(deviceId)}');
+    final res = await http.post(
+      uri,
+      headers: _headers(),
+      body: jsonEncode({'enabled': enabled}),
+    ).timeout(const Duration(seconds: 10));
+    return res.statusCode >= 200 && res.statusCode < 300;
+  }
+
+  Future<Map<String, dynamic>> getRfidEnrollStatus(String deviceId) async {
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidEnrollStatus(deviceId)}');
+    try {
+      final res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        return jsonDecode(res.body) as Map<String, dynamic>;
+      }
+    } catch (_) {}
+    return {'enroll_active': false, 'last_uid': null};
+  }
+
+  // Export Tap Logs CSV
+  Future<String> exportRfidLogsCsv({String? deviceId}) async {
+    final params = <String, String>{'format': 'csv'};
+    if (deviceId != null && deviceId.isNotEmpty) params['device_id'] = deviceId;
+    final uri = Uri.parse('$_baseUrl${ApiConfig.rfidReportsExport}').replace(queryParameters: params);
+    final res = await http.get(uri, headers: _headers()).timeout(const Duration(seconds: 20));
+    if (res.statusCode == 200) {
+      return res.body;
+    }
+    throw Exception('Failed to export logs (${res.statusCode})');
   }
 }
