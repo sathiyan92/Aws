@@ -397,3 +397,35 @@ def check_phonepe_payment_status(db: Session, merchant_txn_id: str) -> Dict[str,
         "merchant_transaction_id": merchant_txn_id,
         "paid": False,
     }
+
+
+def complete_phonepe_test_order(db: Session, merchant_txn_id: str) -> Dict[str, Any]:
+    """
+    [UAT / Test Mode Only]
+    Simulate a successful PhonePe payment callback when PHONEPE_TEST_MODE=True
+    to verify end-to-end ESP32 dispense triggering without live bank rails.
+    """
+    if not settings.PHONEPE_TEST_MODE:
+        raise BadRequestException("Test completion is disabled when PHONEPE_TEST_MODE is False.")
+
+    order = db.query(Order).filter(Order.order_number == merchant_txn_id).first()
+    if not order:
+        raise NotFoundException("PhonePe Order", merchant_txn_id)
+
+    sim_txn_id = f"PP_UAT_SIM_{secrets.token_hex(5).upper()}"
+    _mark_phonepe_order_paid(
+        db,
+        order,
+        order.payment,
+        sim_txn_id,
+        {"mode": "PHONEPE_UAT_SIMULATED", "state": "COMPLETED", "transactionId": sim_txn_id},
+    )
+    db.commit()
+    return {
+        "status": "PAID",
+        "gateway": "PHONEPE",
+        "mode": "PHONEPE_UAT_SIMULATED",
+        "merchant_transaction_id": merchant_txn_id,
+        "gateway_transaction_id": sim_txn_id,
+        "dispense_queued": True,
+    }

@@ -472,9 +472,14 @@
                                     <div id="phonepeQuickBar" style="display:none; margin-top:0.55rem; padding:0.65rem 0.85rem; border-radius:8px; background:rgba(124,147,104,0.12); border:1px solid #9db788;">
                                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                                             <span style="font-size:0.78rem; font-weight:700; color:var(--text-primary);">PhonePe PG Active — Webhook: <code style="font-size:0.72rem;">/api/v1/payments/phonepe/webhook</code></span>
-                                            <button type="button" class="btn btn-sm" onclick="generatePhonePeQrForMachine()" style="background:#5f259f; color:#fff; border:none; font-weight:700; padding:0.35rem 0.75rem;">
-                                                ⚡ Generate PhonePe Dynamic QR
-                                            </button>
+                                            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                                <button type="button" class="btn btn-sm" onclick="generatePhonePeQrForMachine()" style="background:#5f259f; color:#fff; border:none; font-weight:700; padding:0.35rem 0.75rem;">
+                                                    ⚡ Generate PhonePe Dynamic QR
+                                                </button>
+                                                <button type="button" id="btnSimulatePhonePePaid" class="btn btn-sm" onclick="simulatePhonePePaid()" style="display:none; background:#059669; color:#fff; border:none; font-weight:700; padding:0.35rem 0.75rem;">
+                                                    🧪 Simulate UAT Paid &rarr; Dispense
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>

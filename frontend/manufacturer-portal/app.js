@@ -2141,6 +2141,8 @@ function handlePaymentGatewayChange(gw) {
     }
 }
 
+let lastPhonePeTxnId = null;
+
 async function generatePhonePeQrForMachine() {
     const sel = document.getElementById("pageQrTargetDevice");
     const targetDevId = (sel && sel.value) ? sel.value : "VM-000001";
@@ -2162,14 +2164,38 @@ async function generatePhonePeQrForMachine() {
             throw new Error(err.detail || "PhonePe QR creation failed");
         }
         const data = await res.json();
+        lastPhonePeTxnId = data.merchant_transaction_id;
+        const simBtn = document.getElementById("btnSimulatePhonePePaid");
+        if (simBtn && lastPhonePeTxnId) simBtn.style.display = "inline-flex";
+
         const input = document.getElementById("pageQrInput");
         if (input && data.qr_payload) {
             input.value = data.qr_payload;
             handlePageQrInput(data.qr_payload);
         }
-        showToast(`PhonePe QR ready (${data.mode}) — Txn: ${data.merchant_transaction_id}. Click 'Sync QR to Machine' to push to ESP32.`, "success");
+        showToast(`PhonePe QR ready (${data.mode}) — Txn: ${data.merchant_transaction_id}.`, "success");
     } catch (e) {
         showToast(e.message || "Failed to generate PhonePe QR", "error");
+    }
+}
+
+async function simulatePhonePePaid() {
+    if (!lastPhonePeTxnId) {
+        showToast("Generate a PhonePe Dynamic QR first.", "warning");
+        return;
+    }
+    try {
+        const res = await apiFetch(`/api/v1/payments/phonepe/test-complete/${lastPhonePeTxnId}`, {
+            method: "POST",
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || "UAT simulation failed");
+        }
+        const data = await res.json();
+        showToast(`✓ PhonePe UAT Paid (${data.gateway_transaction_id}) — ESP32 dispense queued!`, "success");
+    } catch (e) {
+        showToast(e.message || "UAT simulation error", "error");
     }
 }
 

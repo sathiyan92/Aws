@@ -44,6 +44,7 @@ from src.services.phonepe_service import (
     create_phonepe_qr,
     process_phonepe_webhook,
     check_phonepe_payment_status,
+    complete_phonepe_test_order,
 )
 
 router = APIRouter(prefix="/payments", tags=["Razorpay Payments & Webhooks"])
@@ -852,3 +853,12 @@ def get_phonepe_txn_status(
 ):
     """Check PhonePe transaction status and auto-authorize ESP32 dispense if paid."""
     return check_phonepe_payment_status(db=db, merchant_txn_id=merchant_txn_id)
+
+
+@router.post("/phonepe/test-complete/{merchant_txn_id}")
+def simulate_phonepe_test_payment(
+    merchant_txn_id: str,
+    db: Session = Depends(get_db),
+):
+    """[UAT Test Mode Only] Simulate PhonePe PAYMENT_SUCCESS to test ESP32 dispense."""
+    return complete_phonepe_test_order(db=db, merchant_txn_id=merchant_txn_id)
