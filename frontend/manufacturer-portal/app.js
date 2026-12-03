@@ -2037,6 +2037,10 @@ async function loadPageQrDeviceConfig(deviceId) {
             if (data.product_name && prod) {
                 prod.value = data.product_name;
             }
+            const gwSel = document.getElementById("pageQrPaymentGateway");
+            const gw = (data.payment_gateway || "RAZORPAY").toUpperCase();
+            if (gwSel) gwSel.value = gw;
+            handlePaymentGatewayChange(gw);
         }
     } catch (err) {
         console.warn("Error loading QR config:", err);
@@ -2130,6 +2134,45 @@ function loadPageQrStandee2() {
     showToast("📌 ₹2.00 GTECH Standee QR preset loaded! Click 'Sync QR to Machine' to activate.");
 }
 
+function handlePaymentGatewayChange(gw) {
+    const bar = document.getElementById("phonepeQuickBar");
+    if (bar) {
+        bar.style.display = (gw === "PHONEPE") ? "block" : "none";
+    }
+}
+
+async function generatePhonePeQrForMachine() {
+    const sel = document.getElementById("pageQrTargetDevice");
+    const targetDevId = (sel && sel.value) ? sel.value : "VM-000001";
+    const priceInput = document.getElementById("pageQrPrice");
+    const amountRupees = priceInput ? parseFloat(priceInput.value) : 1.0;
+
+    showToast(`Generating PhonePe Dynamic QR for ${targetDevId}...`, "info");
+    try {
+        const res = await apiFetch("/api/v1/payments/phonepe/qr/create", {
+            method: "POST",
+            body: JSON.stringify({
+                device_id: targetDevId,
+                slot_number: 1,
+                amount_rupees: amountRupees > 0 ? amountRupees : 1.0,
+            }),
+        });
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({}));
+            throw new Error(err.detail || "PhonePe QR creation failed");
+        }
+        const data = await res.json();
+        const input = document.getElementById("pageQrInput");
+        if (input && data.qr_payload) {
+            input.value = data.qr_payload;
+            handlePageQrInput(data.qr_payload);
+        }
+        showToast(`PhonePe QR ready (${data.mode}) — Txn: ${data.merchant_transaction_id}. Click 'Sync QR to Machine' to push to ESP32.`, "success");
+    } catch (e) {
+        showToast(e.message || "Failed to generate PhonePe QR", "error");
+    }
+}
+
 function handlePageQrImageUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
@@ -2175,6 +2218,8 @@ async function applyPageQrSync() {
     const priceVal = priceInput ? parseFloat(priceInput.value) : 1.0;
     const prodName = nameInput ? nameInput.value.trim() : "Commercial Vending Item";
 
+    const gwSel = document.getElementById("pageQrPaymentGateway");
+    const paymentGateway = gwSel ? gwSel.value : "RAZORPAY";
     const detectedTr = extractTrIdFromPayload(clean);
     try {
         const res = await apiFetch(`/api/v1/orders/qr-config/${targetDevId}`, {
@@ -2183,6 +2228,7 @@ async function applyPageQrSync() {
                 custom_qr_payload: clean,
                 tr_id: detectedTr || undefined,
                 product_name: prodName,
+                payment_gateway: paymentGateway,
                 amount_rupees: priceVal
             })
         });

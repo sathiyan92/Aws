@@ -27,6 +27,9 @@ from src.api.v1.payments.schemas import (
     RazorpayVerifyPaymentResponse,
     VendorRouteLinkRequest,
     VendorSelfBankUpdateRequest,
+    PhonePeQRCreateRequest,
+    PhonePeQRResponse,
+    PhonePeConfigResponse,
 )
 from src.services.razorpay_service import (
     process_webhook_event,
@@ -35,6 +38,12 @@ from src.services.razorpay_service import (
     create_razorpay_order,
     create_or_update_route_linked_account,
     execute_route_split_transfer,
+)
+from src.services.phonepe_service import (
+    is_phonepe_configured,
+    create_phonepe_qr,
+    process_phonepe_webhook,
+    check_phonepe_payment_status,
 )
 
 router = APIRouter(prefix="/payments", tags=["Razorpay Payments & Webhooks"])
@@ -773,3 +782,73 @@ def vendor_self_update_bank_details(
         razorpay_account_id=payload.razorpay_account_id,
     )
     return res
+
+
+# ==============================================================================
+# PHONEPE PAYMENT GATEWAY ENDPOINTS (Isolated from Razorpay)
+# ==============================================================================
+
+@router.get("/phonepe/config", response_model=PhonePeConfigResponse)
+def get_phonepe_config():
+    """Return active PhonePe PG configuration status (secrets never exposed)."""
+    return PhonePeConfigResponse(
+        gateway="PHONEPE",
+        env=(settings.PHONEPE_ENV or "UAT").upper(),
+        test_mode=settings.PHONEPE_TEST_MODE,
+        configured=is_phonepe_configured(),
+        callback_url=settings.PHONEPE_CALLBACK_URL,
+    )
+
+
+@router.post("/phonepe/qr/create", response_model=PhonePeQRResponse, status_code=status.HTTP_201_CREATED)
+def create_phonepe_dynamic_qr(
+    payload: PhonePeQRCreateRequest,
+    db: Session = Depends(get_db),
+):
+    """Create a PhonePe Dynamic UPI QR for a vending machine."""
+    return create_phonepe_qr(
+        db=db,
+        device_id=payload.device_id,
+        amount_rupees=payload.amount_rupees,
+        slot_number=payload.slot_number,
+    )
+
+
+@router.get("/phonepe/webhook", status_code=status.HTTP_200_OK)
+@router.head("/phonepe/webhook", status_code=status.HTTP_200_OK)
+def phonepe_webhook_ping():
+    """PhonePe webhook URL health/ping check."""
+    return {
+        "status": "OK",
+        "gateway": "PHONEPE",
+        "service": "iot-vending-webhook",
+        "message": "PhonePe webhook receiver is active and ready.",
+    }
+
+
+@router.post("/phonepe/webhook", status_code=status.HTTP_200_OK)
+async def phonepe_webhook_endpoint(
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    """
+    PhonePe S2S Callback receiver.
+    Verifies X-VERIFY SHA-256 signature and triggers ESP32 dispense on PAYMENT_SUCCESS.
+    """
+    raw_body = await request.body()
+    x_verify = request.headers.get("X-VERIFY") or request.headers.get("x-verify")
+    return process_phonepe_webhook(
+        db=db,
+        raw_body=raw_body,
+        x_verify=x_verify,
+        enforce_signature=not settings.PHONEPE_TEST_MODE,
+    )
+
+
+@router.get("/phonepe/status/{merchant_txn_id}")
+def get_phonepe_txn_status(
+    merchant_txn_id: str,
+    db: Session = Depends(get_db),
+):
+    """Check PhonePe transaction status and auto-authorize ESP32 dispense if paid."""
+    return check_phonepe_payment_status(db=db, merchant_txn_id=merchant_txn_id)

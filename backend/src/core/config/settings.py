@@ -45,6 +45,14 @@ class Settings(BaseSettings):
     OFFLINE_DISPENSE_HOLD_MINUTES: int = 60
     ORDER_DISPENSE_TIMEOUT_SECONDS: int = 300
 
+    # PhonePe Payment Gateway Configuration (UAT / Production)
+    PHONEPE_MERCHANT_ID: str = ""
+    PHONEPE_SALT_KEY: str = ""
+    PHONEPE_SALT_INDEX: int = 1
+    PHONEPE_ENV: str = "UAT"  # "UAT" (Sandbox) or "PROD" (Live)
+    PHONEPE_CALLBACK_URL: str = "http://www.gtechinfo.in/api/v1/payments/phonepe/webhook"
+    PHONEPE_TEST_MODE: bool = True
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

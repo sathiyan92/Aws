@@ -836,6 +836,7 @@ def get_device_qr_config(db: Session, device_id: str, mac: Optional[str] = None)
         "payment_mode": effective_pay_mode,
         "has_coin_payment": coin_enabled,
         "has_qr_payment": qr_enabled,
+        "payment_gateway": settings.get("payment_gateway", "RAZORPAY"),
         "card_policy": settings.get("card_policy", "VENDOR_ONLY"),
         "vendor_prefix": settings.get("vendor_prefix", "GTECH"),
     }
@@ -1070,8 +1071,18 @@ def update_device_qr_config(db: Session, device_id: str, payload_data: Dict[str,
             mod_cfg["custom_qr_payload"] = ""
         if payload_data.get("razorpay_upi_vpa"):
             mod_cfg["upi_merchant_vpa"] = payload_data["razorpay_upi_vpa"]
+        if payload_data.get("payment_gateway"):
+            gw = str(payload_data["payment_gateway"]).strip().upper()
+            if gw in ("RAZORPAY", "PHONEPE"):
+                payload["settings"]["payment_gateway"] = gw
+                mod_cfg["payment_gateway"] = gw
         qr_mod.configuration = dict(mod_cfg)
         flag_modified(qr_mod, "configuration")
+
+    elif payload_data.get("payment_gateway"):
+        gw = str(payload_data["payment_gateway"]).strip().upper()
+        if gw in ("RAZORPAY", "PHONEPE"):
+            payload["settings"]["payment_gateway"] = gw
 
     device.config.config_payload = dict(payload)
     flag_modified(device.config, "config_payload")

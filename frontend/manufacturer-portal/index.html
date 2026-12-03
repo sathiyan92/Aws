@@ -462,6 +462,25 @@
                             <div>
                                 <div class="form-group" style="margin-bottom: 1rem;">
                                     <label style="font-size:0.85rem; font-weight:700; color:var(--text-primary); display:flex; justify-content:space-between; align-items:center;">
+                                        <span>Payment Gateway Provider:</span>
+                                        <span style="font-size:0.72rem; color:var(--text-muted); font-weight:normal;">Select Razorpay or PhonePe</span>
+                                    </label>
+                                    <select id="pageQrPaymentGateway" class="input-field" style="font-weight:700;" onchange="handlePaymentGatewayChange(this.value)">
+                                        <option value="RAZORPAY">Razorpay (Default — Standee QR &amp; Route)</option>
+                                        <option value="PHONEPE">PhonePe Payment Gateway (Dynamic UPI QR)</option>
+                                    </select>
+                                    <div id="phonepeQuickBar" style="display:none; margin-top:0.55rem; padding:0.65rem 0.85rem; border-radius:8px; background:rgba(124,147,104,0.12); border:1px solid #9db788;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                                            <span style="font-size:0.78rem; font-weight:700; color:var(--text-primary);">PhonePe PG Active — Webhook: <code style="font-size:0.72rem;">/api/v1/payments/phonepe/webhook</code></span>
+                                            <button type="button" class="btn btn-sm" onclick="generatePhonePeQrForMachine()" style="background:#5f259f; color:#fff; border:none; font-weight:700; padding:0.35rem 0.75rem;">
+                                                ⚡ Generate PhonePe Dynamic QR
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-group" style="margin-bottom: 1rem;">
+                                    <label style="font-size:0.85rem; font-weight:700; color:var(--text-primary); display:flex; justify-content:space-between; align-items:center;">
                                         <span>UPI Payment Link / QR Code String:</span>
                                         <span style="font-size:0.72rem; color:var(--text-muted); font-weight:normal;">Auto-extracts price & VPA</span>
                                     </label>

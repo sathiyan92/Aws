@@ -64,3 +64,30 @@ class VendorSelfBankUpdateRequest(BaseModel):
     bank_beneficiary_name: str = Field(..., min_length=2, description="Name as registered with the bank")
     vendor_upi_id: Optional[str] = Field(None, description="Optional vendor UPI VPA")
     razorpay_account_id: Optional[str] = Field(None, description="Optional existing Razorpay Route Linked Account ID (e.g. acc_...)")
+
+
+class PhonePeQRCreateRequest(BaseModel):
+    device_id: str = Field(..., description="Target machine device_id (e.g. VM-000001)")
+    slot_number: int = Field(default=1, ge=1)
+    amount_rupees: Optional[float] = Field(None, gt=0, description="Optional override price in INR")
+
+
+class PhonePeQRResponse(BaseModel):
+    status: str
+    gateway: str
+    mode: str
+    device_id: str
+    order_id: str
+    merchant_transaction_id: str
+    amount_paise: int
+    amount_rupees: float
+    qr_payload: str
+    expires_at: str
+
+
+class PhonePeConfigResponse(BaseModel):
+    gateway: str = "PHONEPE"
+    env: str
+    test_mode: bool
+    configured: bool
+    callback_url: str
