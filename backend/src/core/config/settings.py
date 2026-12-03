@@ -53,7 +53,7 @@ class Settings(BaseSettings):
     PHONEPE_SALT_KEY: str = ""
     PHONEPE_SALT_INDEX: int = 1
     PHONEPE_ENV: str = "UAT"  # "UAT" (Sandbox) or "PROD" (Live)
-    PHONEPE_CALLBACK_URL: str = "http://www.gtechinfo.in/api/v1/payments/phonepe/webhook"
+    PHONEPE_CALLBACK_URL: str = "https://www.gtechinfo.in/api/v1/payments/phonepe/webhook"
     PHONEPE_TEST_MODE: bool = True
 
     model_config = SettingsConfigDict(

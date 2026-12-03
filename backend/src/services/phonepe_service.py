@@ -265,7 +265,7 @@ def process_phonepe_webhook(
     except Exception:
         raise BadRequestException("Invalid JSON in PhonePe webhook payload.")
 
-    # Format A: PG v2 Webhook {"event": "checkout.order.completed", "payload": {...}}
+    # Format A: PG v2 Webhook {"event": "pg.order.completed" | "checkout.order.completed", "payload": {...}}
     if "payload" in envelope and isinstance(envelope["payload"], dict):
         event_name = envelope.get("event", "PHONEPE_V2_EVENT")
         p = envelope["payload"]
@@ -273,7 +273,7 @@ def process_phonepe_webhook(
         state = (p.get("state") or "").upper()
         phonepe_txn_id = p.get("orderId") or p.get("transactionId")
         decoded_json = envelope
-        is_success = state == "COMPLETED" or event_name == "checkout.order.completed"
+        is_success = state == "COMPLETED" or event_name in ("pg.order.completed", "checkout.order.completed")
     # Format B: PG v1 Base64 {"response": "<base64>"}
     elif "response" in envelope:
         b64_response = envelope.get("response", "")
