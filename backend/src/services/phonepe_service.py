@@ -110,9 +110,9 @@ def _mark_phonepe_order_paid(
         AuditLog(
             client_id=order.client_id,
             action="PHONEPE_PAYMENT_CAPTURED",
-            resource_type="order",
-            resource_id=order.id,
-            details={
+            entity_type="ORDER",
+            entity_id=order.id,
+            new_state={
                 "order_number": order.order_number,
                 "gateway": "PHONEPE",
                 "gateway_transaction_id": gateway_txn_id,
