@@ -45,7 +45,10 @@ class Settings(BaseSettings):
     OFFLINE_DISPENSE_HOLD_MINUTES: int = 60
     ORDER_DISPENSE_TIMEOUT_SECONDS: int = 300
 
-    # PhonePe Payment Gateway Configuration (UAT / Production)
+    # PhonePe Payment Gateway Configuration (PG v2 OAuth2 — UAT / Production)
+    PHONEPE_CLIENT_ID: str = ""
+    PHONEPE_CLIENT_SECRET: str = ""
+    PHONEPE_CLIENT_VERSION: str = "1"
     PHONEPE_MERCHANT_ID: str = ""
     PHONEPE_SALT_KEY: str = ""
     PHONEPE_SALT_INDEX: int = 1

@@ -1,19 +1,20 @@
 """
-PhonePe Payment Gateway Service (UAT Sandbox & Production + Mock Fallback).
+PhonePe Payment Gateway Service (PG v2 OAuth2 — UAT Sandbox & Production + Mock Fallback).
 Completely isolated from RazorpayService so existing Razorpay & Static QR flows remain untouched.
 
-Handles:
-1. X-VERIFY SHA-256 signature generation & S2S callback verification.
-2. Dynamic UPI QR / Pay Page creation via PhonePe PG v1 (/pg/v1/pay).
-3. Idempotent webhook/callback processing with WebhookEvent duplicate protection.
-4. Order PAID transition & ESP32 dispense authorization.
-5. Transaction status polling (/pg/v1/status/{merchantId}/{merchantTransactionId}).
+Supports:
+1. PhonePe PG v2 OAuth2 Token Generation (client_id + client_secret + client_version).
+2. Payment / Dynamic QR Creation via /checkout/v2/pay.
+3. Order Status Verification via /checkout/v2/order/{merchantOrderId}/status.
+4. S2S Webhook / Callback handling (both v2 JSON events and v1 base64 payloads).
+5. Automatic Order -> PAID transition & ESP32 dispense authorization.
 """
 import base64
 import hashlib
 import json
 import logging
 import secrets
+import time
 from datetime import timedelta
 from typing import Any, Dict, Optional
 
@@ -30,56 +31,58 @@ from src.db.models.vending import MachineSlot, Order, Payment, WebhookEvent
 logger = logging.getLogger(__name__)
 
 PHONEPE_UAT_BASE = "https://api-preprod.phonepe.com/apis/pg-sandbox"
-PHONEPE_PROD_BASE = "https://api.phonepe.com/apis/hermes"
+PHONEPE_PROD_OAUTH = "https://api.phonepe.com/apis/identity-manager/v1/oauth/token"
+PHONEPE_PROD_PAY_BASE = "https://api.phonepe.com/apis/pg"
+
+_TOKEN_CACHE: Dict[str, Any] = {"access_token": None, "expires_at": 0}
 
 
-def get_phonepe_base_url() -> str:
-    env = (settings.PHONEPE_ENV or "UAT").strip().upper()
-    return PHONEPE_PROD_BASE if env == "PROD" else PHONEPE_UAT_BASE
+def is_phonepe_prod() -> bool:
+    return (settings.PHONEPE_ENV or "UAT").strip().upper() == "PROD"
 
 
 def is_phonepe_configured() -> bool:
-    return bool(
-        settings.PHONEPE_MERCHANT_ID
-        and settings.PHONEPE_SALT_KEY
-        and not settings.PHONEPE_MERCHANT_ID.startswith("placeholder")
-    )
+    cid = settings.PHONEPE_CLIENT_ID or settings.PHONEPE_MERCHANT_ID
+    csec = settings.PHONEPE_CLIENT_SECRET or settings.PHONEPE_SALT_KEY
+    return bool(cid and csec and not cid.startswith("placeholder"))
 
 
-def compute_x_verify(payload_b64_or_path: str, endpoint_path: str, salt_key: str, salt_index: int) -> str:
-    """
-    PhonePe X-VERIFY format:
-      SHA256(base64_payload + endpoint_path + salt_key) + "###" + salt_index
-    For GET status calls, payload_b64_or_path is empty string "".
-    """
-    raw = f"{payload_b64_or_path}{endpoint_path}{salt_key}".encode("utf-8")
-    digest = hashlib.sha256(raw).hexdigest()
-    return f"{digest}###{salt_index}"
+def get_phonepe_oauth_token() -> Optional[str]:
+    """Fetch & cache PhonePe PG v2 O-Bearer access token."""
+    now_ts = int(time.time())
+    if _TOKEN_CACHE["access_token"] and _TOKEN_CACHE["expires_at"] > now_ts + 60:
+        return _TOKEN_CACHE["access_token"]
 
+    client_id = settings.PHONEPE_CLIENT_ID or settings.PHONEPE_MERCHANT_ID
+    client_secret = settings.PHONEPE_CLIENT_SECRET or settings.PHONEPE_SALT_KEY
+    if not client_id or not client_secret:
+        return None
 
-def verify_phonepe_callback_signature(
-    base64_response: str,
-    x_verify: Optional[str],
-    salt_key: Optional[str] = None,
-) -> bool:
-    """
-    Verify PhonePe S2S callback X-VERIFY header:
-      SHA256(base64_response + salt_key) + "###" + salt_index
-    """
-    key = salt_key or settings.PHONEPE_SALT_KEY
-    if not key or not x_verify or not base64_response:
-        return False
-
-    parts = x_verify.strip().split("###")
-    received_hash = parts[0]
-    received_index = parts[1] if len(parts) > 1 else str(settings.PHONEPE_SALT_INDEX)
-
-    raw = f"{base64_response}{key}".encode("utf-8")
-    expected_hash = hashlib.sha256(raw).hexdigest()
-    return (
-        hashlib.sha256(received_hash.encode()).hexdigest() == hashlib.sha256(expected_hash.encode()).hexdigest()
-        and str(received_index) == str(settings.PHONEPE_SALT_INDEX)
-    )
+    url = PHONEPE_PROD_OAUTH if is_phonepe_prod() else f"{PHONEPE_UAT_BASE}/v1/oauth/token"
+    try:
+        resp = requests.post(
+            url,
+            data={
+                "client_id": client_id,
+                "client_version": settings.PHONEPE_CLIENT_VERSION or "1",
+                "client_secret": client_secret,
+                "grant_type": "client_credentials",
+            },
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+            timeout=12,
+        )
+        if resp.status_code == 200:
+            data = resp.json()
+            token = data.get("access_token")
+            expires_at = int(data.get("expires_at") or (now_ts + 900))
+            if token:
+                _TOKEN_CACHE["access_token"] = token
+                _TOKEN_CACHE["expires_at"] = expires_at
+                return token
+        logger.warning(f"[PhonePe OAuth] Status {resp.status_code}: {resp.text[:300]}")
+    except requests.RequestException as exc:
+        logger.warning(f"[PhonePe OAuth] Network error: {exc}")
+    return None
 
 
 def _mark_phonepe_order_paid(
@@ -126,9 +129,8 @@ def create_phonepe_qr(
     slot_number: int = 1,
 ) -> Dict[str, Any]:
     """
-    Create a PhonePe Dynamic UPI QR / Pay Intent for a vending machine.
-    If PhonePe credentials are not yet configured and PHONEPE_TEST_MODE=True,
-    returns a deterministic test/mock UPI QR payload so the flow can be verified safely.
+    Create a PhonePe PG v2 Checkout / QR Order for a vending machine.
+    Returns redirectUrl / qrData as qr_payload and persists Order + Payment in DB.
     """
     device = db.query(Device).filter(
         (Device.id == device_id) | (Device.device_id == device_id)
@@ -155,64 +157,55 @@ def create_phonepe_qr(
     expires_at = now + timedelta(minutes=5)
 
     qr_payload_str = ""
-    mode = "MOCK_TEST"
+    mode = "PHONEPE_TEST_MOCK"
     raw_resp: Dict[str, Any] = {}
+    phonepe_order_id = None
 
     if is_phonepe_configured():
-        endpoint_path = "/pg/v1/pay"
-        url = f"{get_phonepe_base_url()}{endpoint_path}"
-        req_payload = {
-            "merchantId": settings.PHONEPE_MERCHANT_ID,
-            "merchantTransactionId": merchant_txn_id,
-            "merchantUserId": f"MUID_{device.device_id}",
-            "amount": amount_paise,
-            "callbackUrl": settings.PHONEPE_CALLBACK_URL,
-            "paymentInstrument": {"type": "UPI_QR"},
-        }
-        b64_payload = base64.b64encode(json.dumps(req_payload).encode("utf-8")).decode("utf-8")
-        x_verify = compute_x_verify(
-            b64_payload,
-            endpoint_path,
-            settings.PHONEPE_SALT_KEY,
-            settings.PHONEPE_SALT_INDEX,
-        )
-        try:
-            resp = requests.post(
-                url,
-                json={"request": b64_payload},
-                headers={
-                    "Content-Type": "application/json",
-                    "X-VERIFY": x_verify,
-                    "accept": "application/json",
+        token = get_phonepe_oauth_token()
+        if token:
+            pay_base = PHONEPE_PROD_PAY_BASE if is_phonepe_prod() else PHONEPE_UAT_BASE
+            url = f"{pay_base}/checkout/v2/pay"
+            req_body = {
+                "merchantOrderId": merchant_txn_id,
+                "amount": amount_paise,
+                "paymentFlow": {
+                    "type": "PG_CHECKOUT",
+                    "message": f"G-TECH Vending {device.device_id}",
+                    "merchantUrls": {
+                        "redirectUrl": settings.PHONEPE_CALLBACK_URL,
+                    },
                 },
-                timeout=12,
-            )
-            raw_resp = resp.json() if resp.content else {}
-            if resp.status_code == 200 and raw_resp.get("success"):
-                inst_resp = raw_resp.get("data", {}).get("instrumentResponse", {})
-                qr_payload_str = (
-                    inst_resp.get("qrData")
-                    or inst_resp.get("intentUrl")
-                    or inst_resp.get("redirectInfo", {}).get("url")
-                    or ""
+            }
+            try:
+                resp = requests.post(
+                    url,
+                    json=req_body,
+                    headers={
+                        "Authorization": f"O-Bearer {token}",
+                        "Content-Type": "application/json",
+                    },
+                    timeout=12,
                 )
-                mode = f"PHONEPE_{settings.PHONEPE_ENV.upper()}"
-            else:
-                logger.warning(f"[PhonePe] API returned {resp.status_code}: {raw_resp}")
+                raw_resp = resp.json() if resp.content else {}
+                if resp.status_code == 200 and raw_resp.get("redirectUrl"):
+                    qr_payload_str = raw_resp["redirectUrl"]
+                    phonepe_order_id = raw_resp.get("orderId")
+                    mode = f"PHONEPE_{'PROD' if is_phonepe_prod() else 'UAT'}"
+                else:
+                    logger.warning(f"[PhonePe v2 Pay] Status {resp.status_code}: {raw_resp}")
+                    if not settings.PHONEPE_TEST_MODE:
+                        raise BadRequestException(raw_resp.get("message", "PhonePe order creation failed"))
+            except requests.RequestException as exc:
+                logger.warning(f"[PhonePe v2 Pay] Network error: {exc}")
                 if not settings.PHONEPE_TEST_MODE:
-                    raise BadRequestException(raw_resp.get("message", "PhonePe QR creation failed"))
-        except requests.RequestException as exc:
-            logger.warning(f"[PhonePe] Network error: {exc}")
-            if not settings.PHONEPE_TEST_MODE:
-                raise BadRequestException(f"PhonePe API unreachable: {exc}")
+                    raise BadRequestException(f"PhonePe API unreachable: {exc}")
 
     if not qr_payload_str:
-        # Safe UAT / Mock UPI QR payload fallback when credentials are not yet entered
         rupees = amount_paise / 100.0
         qr_payload_str = f"upi://pay?pa=phonepe.test@ybl&pn=GTECH%20Vending&am={rupees:.2f}&cu=INR&tr={merchant_txn_id}&tn={device.device_id}"
         mode = "PHONEPE_TEST_MOCK"
 
-    # Persist Order & Payment so webhook or status poll triggers ESP32 dispense automatically
     order = Order(
         order_number=merchant_txn_id,
         client_id=device.client_id,
@@ -235,6 +228,7 @@ def create_phonepe_qr(
         client_id=device.client_id,
         gateway_provider="PHONEPE",
         gateway_payment_intent_id=merchant_txn_id,
+        gateway_transaction_id=phonepe_order_id,
         amount=amount_paise,
         currency="INR",
         payment_status="INITIATED",
@@ -264,33 +258,41 @@ def process_phonepe_webhook(
     enforce_signature: bool = True,
 ) -> Dict[str, Any]:
     """
-    Process PhonePe S2S callback POST payload: {"response": "<base64_json>"}.
-    Verifies X-VERIFY, enforces WebhookEvent idempotency, and marks order PAID for ESP32 dispense.
+    Process PhonePe S2S callback (supports both PG v2 JSON events and v1 base64 payloads).
     """
     try:
         envelope = json.loads(raw_body.decode("utf-8"))
     except Exception:
         raise BadRequestException("Invalid JSON in PhonePe webhook payload.")
 
-    b64_response = envelope.get("response", "")
-    if not b64_response:
-        raise BadRequestException("Missing 'response' field in PhonePe webhook.")
-
-    if enforce_signature and is_phonepe_configured():
-        if not verify_phonepe_callback_signature(b64_response, x_verify):
-            raise BadRequestException("Invalid PhonePe X-VERIFY signature.")
-
-    try:
+    # Format A: PG v2 Webhook {"event": "checkout.order.completed", "payload": {...}}
+    if "payload" in envelope and isinstance(envelope["payload"], dict):
+        event_name = envelope.get("event", "PHONEPE_V2_EVENT")
+        p = envelope["payload"]
+        merchant_txn_id = p.get("merchantOrderId") or p.get("merchantTransactionId")
+        state = (p.get("state") or "").upper()
+        phonepe_txn_id = p.get("orderId") or p.get("transactionId")
+        decoded_json = envelope
+        is_success = state == "COMPLETED" or event_name == "checkout.order.completed"
+    # Format B: PG v1 Base64 {"response": "<base64>"}
+    elif "response" in envelope:
+        b64_response = envelope.get("response", "")
+        if enforce_signature and settings.PHONEPE_SALT_KEY:
+            raw = f"{b64_response}{settings.PHONEPE_SALT_KEY}".encode("utf-8")
+            expected_hash = hashlib.sha256(raw).hexdigest()
+            received_hash = (x_verify or "").split("###")[0]
+            if received_hash != expected_hash:
+                raise BadRequestException("Invalid PhonePe X-VERIFY signature.")
         decoded_json = json.loads(base64.b64decode(b64_response).decode("utf-8"))
-    except Exception:
-        raise BadRequestException("Invalid base64 response in PhonePe webhook.")
+        event_name = decoded_json.get("code", "PHONEPE_V1_CALLBACK")
+        data = decoded_json.get("data", {})
+        merchant_txn_id = data.get("merchantTransactionId")
+        phonepe_txn_id = data.get("transactionId")
+        is_success = event_name == "PAYMENT_SUCCESS"
+    else:
+        raise BadRequestException("Unrecognized PhonePe webhook payload.")
 
-    code = decoded_json.get("code", "")
-    data = decoded_json.get("data", {})
-    merchant_txn_id = data.get("merchantTransactionId")
-    phonepe_txn_id = data.get("transactionId")
-    event_id = f"pp_{merchant_txn_id}_{code}"
-
+    event_id = f"pp_{merchant_txn_id}_{event_name}"
     existing = db.query(WebhookEvent).filter(WebhookEvent.event_id == event_id).first()
     if existing:
         return {"status": "DUPLICATE_IGNORED", "event_id": event_id}
@@ -298,7 +300,7 @@ def process_phonepe_webhook(
     wh = WebhookEvent(
         id=generate_uuid(),
         event_id=event_id,
-        event_type=code or "PHONEPE_CALLBACK",
+        event_type=event_name,
         gateway="PHONEPE",
         status="RECEIVED",
         payload=decoded_json,
@@ -308,11 +310,11 @@ def process_phonepe_webhook(
     order = db.query(Order).filter(Order.order_number == merchant_txn_id).first()
     if not order:
         wh.status = "FAILED"
-        wh.error_message = f"Order not found for merchantTransactionId={merchant_txn_id}"
+        wh.error_message = f"Order not found for merchantOrderId={merchant_txn_id}"
         db.commit()
         return {"status": "ORDER_NOT_FOUND", "merchant_transaction_id": merchant_txn_id}
 
-    if code == "PAYMENT_SUCCESS":
+    if is_success:
         _mark_phonepe_order_paid(db, order, order.payment, phonepe_txn_id, decoded_json)
         wh.status = "PROCESSED"
         wh.processed_at = utc_now()
@@ -332,13 +334,13 @@ def process_phonepe_webhook(
     wh.status = "PROCESSED"
     wh.processed_at = utc_now()
     db.commit()
-    return {"status": "PAYMENT_NOT_SUCCESS", "code": code, "merchant_transaction_id": merchant_txn_id}
+    return {"status": "PAYMENT_NOT_SUCCESS", "event": event_name, "merchant_transaction_id": merchant_txn_id}
 
 
 def check_phonepe_payment_status(db: Session, merchant_txn_id: str) -> Dict[str, Any]:
     """
-    Poll PhonePe Transaction Status API (/pg/v1/status/{merchantId}/{merchantTransactionId}).
-    If PAYMENT_SUCCESS is returned, transitions Order to PAID so ESP32 dispenses.
+    Poll PhonePe PG v2 Order Status API (/checkout/v2/order/{merchantOrderId}/status).
+    If state == COMPLETED, transitions Order to PAID so ESP32 dispenses.
     """
     order = db.query(Order).filter(Order.order_number == merchant_txn_id).first()
     if not order:
@@ -353,40 +355,40 @@ def check_phonepe_payment_status(db: Session, merchant_txn_id: str) -> Dict[str,
         }
 
     if is_phonepe_configured():
-        endpoint_path = f"/pg/v1/status/{settings.PHONEPE_MERCHANT_ID}/{merchant_txn_id}"
-        url = f"{get_phonepe_base_url()}{endpoint_path}"
-        x_verify = compute_x_verify("", endpoint_path, settings.PHONEPE_SALT_KEY, settings.PHONEPE_SALT_INDEX)
-        try:
-            resp = requests.get(
-                url,
-                headers={
-                    "Content-Type": "application/json",
-                    "X-MERCHANT-ID": settings.PHONEPE_MERCHANT_ID,
-                    "X-VERIFY": x_verify,
-                    "accept": "application/json",
-                },
-                timeout=10,
-            )
-            data = resp.json() if resp.content else {}
-            if data.get("code") == "PAYMENT_SUCCESS":
-                txn_id = data.get("data", {}).get("transactionId")
-                _mark_phonepe_order_paid(db, order, order.payment, txn_id, data)
-                db.commit()
+        token = get_phonepe_oauth_token()
+        if token:
+            pay_base = PHONEPE_PROD_PAY_BASE if is_phonepe_prod() else PHONEPE_UAT_BASE
+            url = f"{pay_base}/checkout/v2/order/{merchant_txn_id}/status"
+            try:
+                resp = requests.get(
+                    url,
+                    headers={
+                        "Authorization": f"O-Bearer {token}",
+                        "Content-Type": "application/json",
+                    },
+                    timeout=10,
+                )
+                data = resp.json() if resp.content else {}
+                state = (data.get("state") or "").upper()
+                if state == "COMPLETED":
+                    txn_id = data.get("orderId")
+                    _mark_phonepe_order_paid(db, order, order.payment, txn_id, data)
+                    db.commit()
+                    return {
+                        "status": "PAID",
+                        "gateway": "PHONEPE",
+                        "merchant_transaction_id": merchant_txn_id,
+                        "gateway_transaction_id": txn_id,
+                        "paid": True,
+                    }
                 return {
-                    "status": "PAID",
+                    "status": state or order.order_status,
                     "gateway": "PHONEPE",
                     "merchant_transaction_id": merchant_txn_id,
-                    "gateway_transaction_id": txn_id,
-                    "paid": True,
+                    "paid": False,
                 }
-            return {
-                "status": data.get("code", order.order_status),
-                "gateway": "PHONEPE",
-                "merchant_transaction_id": merchant_txn_id,
-                "paid": False,
-            }
-        except requests.RequestException as exc:
-            raise BadRequestException(f"PhonePe status check failed: {exc}")
+            except requests.RequestException as exc:
+                raise BadRequestException(f"PhonePe status check failed: {exc}")
 
     return {
         "status": order.order_status,
