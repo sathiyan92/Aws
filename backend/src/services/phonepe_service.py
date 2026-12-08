@@ -53,8 +53,8 @@ def get_phonepe_oauth_token() -> Optional[str]:
     if _TOKEN_CACHE["access_token"] and _TOKEN_CACHE["expires_at"] > now_ts + 60:
         return _TOKEN_CACHE["access_token"]
 
-    client_id = settings.PHONEPE_CLIENT_ID or settings.PHONEPE_MERCHANT_ID
-    client_secret = settings.PHONEPE_CLIENT_SECRET or settings.PHONEPE_SALT_KEY
+    client_id = (settings.PHONEPE_CLIENT_ID or settings.PHONEPE_MERCHANT_ID or "").strip()
+    client_secret = (settings.PHONEPE_CLIENT_SECRET or settings.PHONEPE_SALT_KEY or "").strip()
     if not client_id or not client_secret:
         return None
 
@@ -64,7 +64,7 @@ def get_phonepe_oauth_token() -> Optional[str]:
             url,
             data={
                 "client_id": client_id,
-                "client_version": settings.PHONEPE_CLIENT_VERSION or "1",
+                "client_version": (settings.PHONEPE_CLIENT_VERSION or "1").strip(),
                 "client_secret": client_secret,
                 "grant_type": "client_credentials",
             },
@@ -160,10 +160,13 @@ def create_phonepe_qr(
     mode = "PHONEPE_TEST_MOCK"
     raw_resp: Dict[str, Any] = {}
     phonepe_order_id = None
+    fallback_reason = None
 
     if is_phonepe_configured():
         token = get_phonepe_oauth_token()
-        if token:
+        if not token:
+            fallback_reason = "OAuth token request to PhonePe failed (check PHONEPE_CLIENT_ID / PHONEPE_CLIENT_SECRET in .env)"
+        else:
             pay_base = PHONEPE_PROD_PAY_BASE if is_phonepe_prod() else PHONEPE_UAT_BASE
             url = f"{pay_base}/checkout/v2/pay"
             req_body = {
@@ -200,10 +203,12 @@ def create_phonepe_qr(
                     phonepe_order_id = raw_resp.get("orderId")
                     mode = f"PHONEPE_{'PROD' if is_phonepe_prod() else 'UAT'}"
                 else:
+                    fallback_reason = f"PhonePe Pay API {resp.status_code}: {raw_resp}"
                     logger.warning(f"[PhonePe v2 Pay] Status {resp.status_code}: {raw_resp}")
                     if not settings.PHONEPE_TEST_MODE:
                         raise BadRequestException(raw_resp.get("message", "PhonePe order creation failed"))
             except requests.RequestException as exc:
+                fallback_reason = f"PhonePe network error: {exc}"
                 logger.warning(f"[PhonePe v2 Pay] Network error: {exc}")
                 if not settings.PHONEPE_TEST_MODE:
                     raise BadRequestException(f"PhonePe API unreachable: {exc}")
@@ -255,6 +260,7 @@ def create_phonepe_qr(
         "amount_rupees": round(amount_paise / 100.0, 2),
         "qr_payload": qr_payload_str,
         "expires_at": expires_at.isoformat(),
+        "fallback_reason": fallback_reason,
     }
 
 

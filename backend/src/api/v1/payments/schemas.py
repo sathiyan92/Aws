@@ -83,6 +83,7 @@ class PhonePeQRResponse(BaseModel):
     amount_rupees: float
     qr_payload: str
     expires_at: str
+    fallback_reason: Optional[str] = None
 
 
 class PhonePeConfigResponse(BaseModel):
