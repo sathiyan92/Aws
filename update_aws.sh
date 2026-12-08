@@ -48,6 +48,8 @@ mkdir -p "$INSTALL_DIR"
 rsync -av --delete \
     --exclude='.venv' \
     --exclude='.git' \
+    --exclude='.env' \
+    --exclude='.env.*' \
     --exclude='*.db' \
     --exclude='*.sqlite*' \
     --exclude='*.db-*' \
@@ -61,6 +63,8 @@ for alt in "/home/ubuntu/iot-fleet-platform" "/home/ubuntu/Aws" "/root/iot-fleet
         rsync -av --delete \
             --exclude='.venv' \
             --exclude='.git' \
+            --exclude='.env' \
+            --exclude='.env.*' \
             --exclude='*.db' \
             --exclude='*.sqlite*' \
             --exclude='*.db-*' \
