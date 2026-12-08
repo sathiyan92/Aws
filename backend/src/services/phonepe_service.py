@@ -173,7 +173,14 @@ def create_phonepe_qr(
                     "type": "PG_CHECKOUT",
                     "message": f"G-TECH Vending {device.device_id}",
                     "merchantUrls": {
-                        "redirectUrl": settings.PHONEPE_CALLBACK_URL,
+                        "redirectUrl": "https://www.gtechinfo.in/portal/",
+                    },
+                    "paymentModeConfig": {
+                        "enabledPaymentModes": [
+                            {"type": "UPI_QR"},
+                            {"type": "UPI_INTENT"},
+                            {"type": "UPI_COLLECT"},
+                        ]
                     },
                 },
             }
