@@ -3009,3 +3009,38 @@ window.exportSeqQueueResults = function() {
     const token = (typeof state !== 'undefined' && state.token) ? state.token : localStorage.getItem("auth_token");
     window.location.href = `/api/v1/rfid-vending/devices/${devId}/enroll-queue/export?token=${token || ''}`;
 };
+
+window.downloadClientExcelReport = async function() {
+    const btn = document.getElementById("btnClientExportExcel");
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = "<span>⏳</span> Exporting...";
+    }
+    try {
+        const token = (typeof state !== 'undefined' && state.token) ? state.token : localStorage.getItem("auth_token");
+        const res = await fetch("/api/v1/reports/export/excel", {
+            headers: token ? { "Authorization": `Bearer ${token}` } : {},
+        });
+        if (!res.ok) throw new Error(`Export failed (HTTP ${res.status})`);
+        const blob = await res.blob();
+        const cd = res.headers.get("Content-Disposition") || "";
+        const match = cd.match(/filename="?([^"]+)"?/);
+        const filename = match ? match[1] : "GTECH_Vendor_Report.xlsx";
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        if (typeof showToast === "function") showToast(`✓ Downloaded ${filename}`, "success");
+    } catch (err) {
+        if (typeof showToast === "function") showToast(err.message || "Failed to download Excel report", "danger");
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = "<span>📥</span> Excel Report (6M)";
+        }
+    }
+};

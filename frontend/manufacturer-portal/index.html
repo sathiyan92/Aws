@@ -63,6 +63,10 @@
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <span>💰 Vendor Payouts & Route</span>
                 </a>
+                <a class="nav-item" data-tab="reports">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    <span>📊 Excel Reports</span>
+                </a>
                 <a class="nav-item" data-tab="rfid">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path></svg>
                     <span>RFID Terminals</span>
@@ -834,6 +838,58 @@
                                     <tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 2rem;">No telemetry recorded for this filter.</td></tr>
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==========================================
+                     TAB: EXCEL REPORTS (6-MONTH RETENTION)
+                     ========================================== -->
+                <section id="tab-reports" class="tab-pane">
+                    <div class="card-panel">
+                        <div class="panel-header" style="flex-wrap:wrap; gap:1rem;">
+                            <div>
+                                <h3>📊 Fleet & Vending Excel Reports (6-Month History)</h3>
+                                <p>Export device connections, QR &amp; coin vends, Route split payouts, RFID logs, and OTA audit history to a multi-sheet <code>.xlsx</code> workbook.</p>
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="downloadExcelReport()" id="btnDownloadExcel">
+                                📥 Download Excel (.xlsx)
+                            </button>
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportPreset(1)">Today</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportPreset(7)">Last 7 Days</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportPreset(30)">Last 30 Days</button>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="setReportPreset(180)">Last 6 Months</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="setReportPreset(0)">All Time</button>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1.25rem;">
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">From Date</label>
+                                <input type="date" id="reportStartDate" class="input-field" onchange="loadReportSummaryPreview()">
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">To Date</label>
+                                <input type="date" id="reportEndDate" class="input-field" onchange="loadReportSummaryPreview()">
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">Vendor Filter</label>
+                                <select id="reportClientFilter" class="input-field" onchange="loadReportSummaryPreview()">
+                                    <option value="">All Vendors</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">Machine Filter</label>
+                                <select id="reportDeviceFilter" class="input-field" onchange="loadReportSummaryPreview()">
+                                    <option value="">All Machines</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="reportPreviewSummary" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:0.75rem;">
+                            <div class="stat-card"><div class="stat-label">Loading preview...</div></div>
                         </div>
                     </div>
                 </section>
@@ -1898,7 +1954,7 @@
             document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"><\/script>');
         }
     </script>
-    <script src="app.js?v=18.0"></script>
+    <script src="app.js?v=19.0"></script>
 
     <!-- Modal: Admin Add Single Card -->
     <div class="modal-overlay" id="modalAdminRfidAddCard">

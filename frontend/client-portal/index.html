@@ -123,6 +123,9 @@
                         <span id="tenantNameHeader" style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">G-TECH Vending Solutions</span>
                         <div id="tenantIdHeader" style="font-size: 0.7rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">Tenant: apex-vending</div>
                     </div>
+                    <button class="btn btn-primary btn-sm" id="btnClientExportExcel" onclick="downloadClientExcelReport()" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight:700; display:flex; align-items:center; gap:0.35rem;" title="Download 6-month Excel report for your machines">
+                        <span>📥</span> Excel Report (6M)
+                    </button>
                     <button class="btn btn-warning btn-sm" onclick="switchTab('tab-qr')" style="padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight:700; display:flex; align-items:center; gap:0.35rem; background:#5e724d; color:#fff; border:none; box-shadow:0 2px 8px rgba(245,158,11,0.3);" title="Configure QR Code & Price">
                         <span>📱</span> QR & UPI Settings
                     </button>
@@ -1228,7 +1231,7 @@
             document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"><\/script>');
         }
     </script>
-    <script src="app.js?v=15.0"></script>
+    <script src="app.js?v=16.0"></script>
     <!-- Modal: Change Password (Client Vendor) -->
     <div id="modalClientChangePassword" class="modal-overlay hidden">
         <div class="modal-container" style="max-width: 400px;">

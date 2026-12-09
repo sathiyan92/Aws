@@ -147,6 +147,7 @@ function switchTab(tabName) {
         vending: "Vending Fleet & Modules",
         "qr-manager": "UPI QR Code & Price Manager",
         payouts: "Vendor Split Payouts & Razorpay Route (Model 1)",
+        reports: "Excel Reports & 6-Month Analytics",
         rfid: "RFID Attendance Fleet",
         firmware: "Firmware Artifacts & OTA Distribution Hub",
         audit: "System Security & Audit Trail",
@@ -158,6 +159,7 @@ function switchTab(tabName) {
     if (tabName === "vending") renderDevicesTable("VENDING_MACHINE");
     if (tabName === "qr-manager") renderQrManagerTab();
     if (tabName === "payouts") renderPayoutsTab();
+    if (tabName === "reports") initReportsTab();
     if (tabName === "rfid") { renderDevicesTable("RFID_ATTENDANCE"); loadAdminRfidCards(); loadAdminRfidLogs(); }
     if (tabName === "firmware") renderFirmwareTab();
     if (tabName === "audit") renderAuditTable();
@@ -3866,3 +3868,135 @@ window.saveRfidPolicy = async function() {
         showToast(err.message || "Failed to update policy", "danger");
     }
 };
+
+// ==============================================================================
+// EXCEL REPORTS TAB (6-MONTH RETENTION & MULTI-SHEET EXPORT)
+// ==============================================================================
+let reportAllTime = false;
+
+function _buildReportQueryParams() {
+    const startVal = document.getElementById("reportStartDate")?.value;
+    const endVal = document.getElementById("reportEndDate")?.value;
+    const clientVal = document.getElementById("reportClientFilter")?.value;
+    const deviceVal = document.getElementById("reportDeviceFilter")?.value;
+
+    const params = new URLSearchParams();
+    if (reportAllTime) {
+        params.set("all_time", "true");
+    } else {
+        if (startVal) params.set("start_date", startVal);
+        if (endVal) params.set("end_date", endVal);
+    }
+    if (clientVal) params.set("client_id", clientVal);
+    if (deviceVal) params.set("device_id", deviceVal);
+    return params.toString();
+}
+
+function setReportPreset(days) {
+    const startEl = document.getElementById("reportStartDate");
+    const endEl = document.getElementById("reportEndDate");
+    if (!startEl || !endEl) return;
+
+    if (days === 0) {
+        reportAllTime = true;
+        startEl.value = "";
+        endEl.value = "";
+    } else {
+        reportAllTime = false;
+        const end = new Date();
+        const start = new Date();
+        start.setDate(end.getDate() - (days - 1));
+        startEl.value = start.toISOString().slice(0, 10);
+        endEl.value = end.toISOString().slice(0, 10);
+    }
+    loadReportSummaryPreview();
+}
+
+function initReportsTab() {
+    const clientSel = document.getElementById("reportClientFilter");
+    const devSel = document.getElementById("reportDeviceFilter");
+
+    if (clientSel) {
+        const cur = clientSel.value;
+        clientSel.innerHTML = `<option value="">All Vendors</option>` +
+            (state.clients || []).map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+        clientSel.value = cur;
+    }
+    if (devSel) {
+        const cur = devSel.value;
+        devSel.innerHTML = `<option value="">All Machines</option>` +
+            (state.devices || []).map(d => `<option value="${d.device_id}">${d.device_id} (${d.mac_address || 'No MAC'})</option>`).join("");
+        devSel.value = cur;
+    }
+
+    const startEl = document.getElementById("reportStartDate");
+    const endEl = document.getElementById("reportEndDate");
+    if (startEl && endEl && !startEl.value && !endEl.value && !reportAllTime) {
+        setReportPreset(180);
+        return;
+    }
+    loadReportSummaryPreview();
+}
+
+async function loadReportSummaryPreview() {
+    const box = document.getElementById("reportPreviewSummary");
+    if (!box) return;
+    reportAllTime = !document.getElementById("reportStartDate")?.value && !document.getElementById("reportEndDate")?.value;
+
+    try {
+        const qs = _buildReportQueryParams();
+        const data = await apiRequest(`/reports/summary?${qs}`);
+        box.innerHTML = `
+            <div class="stat-card"><div class="stat-label">Machines (Online / Total)</div><div class="stat-value">${data.online_machines} / ${data.total_machines}</div></div>
+            <div class="stat-card"><div class="stat-label">Connection Logs</div><div class="stat-value">${data.connection_events_count}</div></div>
+            <div class="stat-card"><div class="stat-label">QR / Vending Orders</div><div class="stat-value">${data.paid_orders_count} <span style="font-size:0.75rem;color:var(--text-muted);">(${data.orders_count} total)</span></div></div>
+            <div class="stat-card"><div class="stat-label">Order Revenue</div><div class="stat-value">₹${Number(data.orders_revenue_rupees || 0).toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">Coin Vends</div><div class="stat-value">${data.coin_vends_count} (₹${Number(data.coin_revenue_rupees || 0).toFixed(2)})</div></div>
+            <div class="stat-card"><div class="stat-label">Route GMV / Payouts</div><div class="stat-value">₹${Number(data.route_gmv_rupees || 0).toFixed(2)}</div></div>
+            <div class="stat-card"><div class="stat-label">RFID Vends</div><div class="stat-value">${data.rfid_vends_count}</div></div>
+            <div class="stat-card"><div class="stat-label">OTA Deployments</div><div class="stat-value">${data.ota_deployments_count}</div></div>
+        `;
+    } catch (err) {
+        box.innerHTML = `<div class="stat-card"><div class="stat-label" style="color:var(--danger);">Failed to load preview: ${err.message}</div></div>`;
+    }
+}
+
+async function downloadExcelReport() {
+    const btn = document.getElementById("btnDownloadExcel");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Generating Excel...";
+    }
+    try {
+        const qs = _buildReportQueryParams();
+        const res = await fetch(`${API_BASE}/reports/export/excel?${qs}`, {
+            headers: {
+                ...(state.token ? { "Authorization": `Bearer ${state.token}` } : {}),
+            },
+        });
+        if (!res.ok) {
+            throw new Error(`Export failed (HTTP ${res.status})`);
+        }
+        const blob = await res.blob();
+        const cd = res.headers.get("Content-Disposition") || "";
+        const match = cd.match(/filename="?([^"]+)"?/);
+        const filename = match ? match[1] : `GTECH_Fleet_Report.xlsx`;
+
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        showToast(`✓ Downloaded ${filename}`, "success");
+    } catch (err) {
+        showToast(err.message || "Failed to download Excel report", "danger");
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "📥 Download Excel (.xlsx)";
+        }
+    }
+}
