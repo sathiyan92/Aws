@@ -146,38 +146,3 @@ def test_ota_push_to_particular_device_api():
         assert check_resp.json()["version"] == fw.version_string
     finally:
         session.close()
-
-
-def test_ota_delete_firmware_version():
-    """
-    Test deleting an older or unwanted firmware version via DELETE /api/v1/ota/firmware/{id}.
-    Verifies DB record, child deployments, and physical .bin file are removed.
-    """
-    token = get_mfg_token()
-    headers = {"Authorization": f"Bearer {token}"}
-
-    mock_bin = b"\xE9\x08\x02\x3F\x11\x22\x33\x44 DELETE TEST BINARY"
-    files = {
-        "file": ("esp32_delete_test.bin", io.BytesIO(mock_bin), "application/octet-stream")
-    }
-    data = {
-        "version_string": "v9.9.9-test-del",
-        "device_type_code": "VENDING_MACHINE",
-        "hardware_revision": "HW-ESP32S3-V1.2",
-        "target_device_id": "VM-000001",
-    }
-
-    upload_resp = client.post("/api/v1/ota/firmware/upload", headers=headers, files=files, data=data)
-    assert upload_resp.status_code == 200, upload_resp.text
-    fw_id = upload_resp.json()["id"]
-
-    del_resp = client.delete(f"/api/v1/ota/firmware/{fw_id}", headers=headers)
-    assert del_resp.status_code == 200, del_resp.text
-    assert del_resp.json()["status"] == "deleted"
-    assert del_resp.json()["firmware_id"] == fw_id
-
-    # Verify it is gone from catalog
-    list_resp = client.get("/api/v1/ota/firmware", headers=headers)
-    assert list_resp.status_code == 200
-    ids = [f["id"] for f in list_resp.json()["firmware_versions"]]
-    assert fw_id not in ids

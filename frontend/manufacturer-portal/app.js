@@ -529,9 +529,8 @@ function renderFirmwareTable() {
             <td style="font-size:0.75rem; color:var(--text-muted);">${formatDate(f.created_at)}</td>
             <td>
                 <div class="actions-cell">
-                    <button class="btn btn-primary btn-sm" onclick="openDeployCatalogVersionModal('${f.id}', '${f.version_string}')" title="Deploy or Rollback to this version on an ESP32">🚀 Deploy</button>
+                    <button class="btn btn-primary btn-sm" onclick="openDeployCatalogVersionModal('${f.id}', '${f.version_string}')" title="Deploy to an ESP32">🚀 Deploy</button>
                     <a href="${f.binary_url}" download class="btn btn-secondary btn-sm" title="Direct download .bin file" target="_blank">⬇️ .bin</a>
-                    <button class="btn btn-outline-danger btn-sm" onclick="deleteFirmwareVersion('${f.id}', '${f.version_string}')" title="Permanently delete this firmware version from cloud">🗑️ Delete</button>
                 </div>
             </td>
         </tr>
@@ -1146,24 +1145,6 @@ function openDeployCatalogVersionModal(firmwareVersionId, versionString) {
     }).catch(err => {
         showToast(err.message || "Failed to trigger deployment", "danger");
     });
-}
-
-async function deleteFirmwareVersion(firmwareId, versionString) {
-    if (!confirm(`Delete firmware ${versionString} from the cloud?\n\nThis permanently removes the .bin file and its deployment history.`)) {
-        return;
-    }
-
-    try {
-        await apiRequest(`/ota/firmware/${firmwareId}`, {
-            method: "DELETE",
-        });
-        showToast(`Firmware ${versionString} deleted from cloud.`, "success");
-        await loadFirmwareVersions();
-        await loadOTADeployments();
-        renderFirmwareTab();
-    } catch (err) {
-        showToast(err.message || "Failed to delete firmware version", "danger");
-    }
 }
 
 function formatBytes(bytes) {
