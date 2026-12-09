@@ -278,30 +278,56 @@ String payment_mode = "BOTH"; // "BOTH", "QR_ONLY", "COIN_ONLY"
 
 // COIN ACCEPTOR INTERRUPT / PULSE STATE
 volatile unsigned long isr_last_coin_pulse_time = 0;
+volatile unsigned long isr_pulse_start_us = 0;
+volatile bool isr_pulse_in_progress = false;
 volatile int isr_coin_pulses_received = 0;
 volatile bool isr_new_coin_pulse = false;
+volatile bool coin_input_locked = false;
+unsigned long coin_unlock_time_ms = 0;
 
-void IRAM_ATTR isrCoinAcceptorPulse() {
-  if (millis() - boot_time_ms < BOOT_STABILIZATION_MS) return; // Discard power-on inrush spike pulses
-  unsigned long now = millis();
-  if (now - isr_last_coin_pulse_time >= COIN_INPUT_MIN_PULSE_MS) {
-    isr_coin_pulses_received++;
-    isr_last_coin_pulse_time = now;
-    isr_new_coin_pulse = true;
-  }
-}
-bool is_refill_mode           = false;
-unsigned long last_refill_activity_time = 0;
-const unsigned long REFILL_TIMEOUT_MS   = 25000; // 25s auto-exit from refill menu if idle
-
-// Machine Operating State Machine
+// Machine Operating State Machine (declared early for ISR guard)
 enum MachineState {
   STATE_STANDBY_QR,    // Continuously displaying QR, polling for payment
   STATE_DISPENSING,    // Payment confirmed, motor running, showing collect material
   STATE_COMPLETE,      // Dispense complete screen
   STATE_OTA_UPDATING   // Downloading and flashing firmware wirelessly
 };
-MachineState current_state = STATE_STANDBY_QR;
+volatile MachineState current_state = STATE_STANDBY_QR;
+volatile bool is_refill_mode        = false;
+
+void IRAM_ATTR isrCoinAcceptorPulse() {
+  if (coin_input_locked) return;
+  unsigned long now_ms = millis();
+  if (now_ms - boot_time_ms < BOOT_STABILIZATION_MS) return; // Discard power-on inrush spike pulses
+  if (now_ms < coin_unlock_time_ms) return;                  // Post-dispense cooldown guard
+  if (current_state != STATE_STANDBY_QR || is_refill_mode) return;
+
+  int level = digitalRead(PIN_COIN_INPUT);
+  bool active = COIN_INPUT_ACTIVE_LOW ? (level == LOW) : (level == HIGH);
+  unsigned long now_us = micros();
+
+  if (active) {
+    if (!isr_pulse_in_progress) {
+      isr_pulse_in_progress = true;
+      isr_pulse_start_us = now_us;
+    }
+  } else {
+    if (isr_pulse_in_progress) {
+      isr_pulse_in_progress = false;
+      unsigned long width_ms = (now_us - isr_pulse_start_us) / 1000UL;
+      // Reject sub-15ms EMI/relay spikes and >250ms stuck lines
+      if (width_ms >= COIN_INPUT_MIN_PULSE_MS && width_ms <= COIN_INPUT_MAX_PULSE_MS) {
+        if (now_ms - isr_last_coin_pulse_time >= COIN_INPUT_MIN_PULSE_MS) {
+          isr_coin_pulses_received++;
+          isr_last_coin_pulse_time = now_ms;
+          isr_new_coin_pulse = true;
+        }
+      }
+    }
+  }
+}
+unsigned long last_refill_activity_time = 0;
+const unsigned long REFILL_TIMEOUT_MS   = 25000; // 25s auto-exit from refill menu if idle
 
 // Live Network & Internet Status Monitoring
 enum NetworkStatus {
@@ -1960,7 +1986,7 @@ void connectToWiFi() {
 // ==============================================================================
 void dispenseProduct(int slotNumber, float amount, String orderId, String dispenseToken, String productName) {
   // Idempotency Guard: Never dispense the same orderId twice across resets or network retries!
-  if (orderId.length() > 0 && orderId == last_dispensed_order_id && !orderId.startsWith("BENCH")) {
+  if (orderId.length() > 0 && orderId == last_dispensed_order_id && !orderId.startsWith("BENCH") && !orderId.startsWith("COIN")) {
     Serial.printf("\n[!] DOUBLE-DISPENSE BLOCKED: Order '%s' was ALREADY dispensed!\n", orderId.c_str());
     Serial.println("    Acknowledging cloud to clear queue without running motor again...");
     if (WiFi.status() == WL_CONNECTED) {
@@ -1969,9 +1995,15 @@ void dispenseProduct(int slotNumber, float amount, String orderId, String dispen
     return;
   }
 
+  // Lock coin acceptor input immediately before motor/relay/pulse activity
+  coin_input_locked = true;
+  isr_coin_pulses_received = 0;
+  isr_new_coin_pulse = false;
+  isr_pulse_in_progress = false;
+
   // Persist orderId in RAM and Flash NVS immediately before turning on motor
   last_dispensed_order_id = orderId;
-  if (orderId.length() > 0 && !orderId.startsWith("BENCH")) {
+  if (orderId.length() > 0 && !orderId.startsWith("BENCH") && !orderId.startsWith("COIN")) {
     prefs.begin("vending_cfg", false);
     prefs.putString("last_order", orderId);
     prefs.end();
@@ -2098,34 +2130,53 @@ void dispenseProduct(int slotNumber, float amount, String orderId, String dispen
   // 5. Display "PLEASE COLLECT MATERIAL FROM TRAY"
   uiDrawCompleteScreen();
 
-  // 6. Notify Cloud of successful dispense (one-time dispense confirmation)
-  if (WiFi.status() == WL_CONNECTED && orderId.length() > 0 && !orderId.startsWith("BENCH")) {
+  // 6. Notify Cloud of successful dispense (one-time dispense confirmation; skip for local BENCH/COIN)
+  if (WiFi.status() == WL_CONNECTED && orderId.length() > 0 && !orderId.startsWith("BENCH") && !orderId.startsWith("COIN")) {
     confirmDispenseToCloud(orderId, dispenseToken);
   }
 
   // 7. Hold screen for 4 seconds so customer collects material
   delay(4000);
 
-  // 8. Return to Continuous Standby QR Screen
+  // 8. Clear any EMI/glitches & unlock coin acceptor with a 1.5s post-dispense cooldown
+  isr_coin_pulses_received = 0;
+  isr_new_coin_pulse = false;
+  isr_pulse_in_progress = false;
+  coin_unlock_time_ms = millis() + 1500;
+  coin_input_locked = false;
+
+  // 9. Return to Continuous Standby QR Screen
   current_state = STATE_STANDBY_QR;
   uiDrawStandbyQRScreen();
 }
 
 void confirmDispenseToCloud(String orderId, String dispenseToken) {
-  WiFiClient client;
-  HTTPClient http;
   String endpoint = server_base_url + "/api/v1/orders/" + orderId + "/dispensed";
   if (dispenseToken.length() > 0) {
     endpoint += "?dispense_token=" + dispenseToken;
   }
 
-  http.setConnectTimeout(6000);
-  http.setTimeout(6000);
-  http.begin(client, endpoint);
-  http.addHeader("X-Device-Token", "dev_token_" + device_id);
-  int code = http.POST("");
-  http.end();
-  Serial.printf("[✓] Cloud Inventory Updated: Stock decremented by 1 (HTTP %d).\n", code);
+  int code = -1;
+  for (int attempt = 1; attempt <= 3; attempt++) {
+    WiFiClient client;
+    HTTPClient http;
+    http.setConnectTimeout(6000);
+    http.setTimeout(6000);
+    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+    http.begin(client, endpoint);
+    http.addHeader("X-Device-Token", "dev_token_" + device_id);
+    code = http.POST("");
+    http.end();
+
+    if (code >= 200 && code < 300) {
+      Serial.printf("[✓] Cloud Inventory Updated: Order %s marked DISPENSED (HTTP %d, attempt %d).\n",
+                    orderId.c_str(), code, attempt);
+      return;
+    }
+    Serial.printf("[!] confirmDispenseToCloud attempt %d failed (HTTP %d). Retrying...\n", attempt, code);
+    delay(400);
+  }
+  Serial.printf("[✗] Cloud confirmation failed after 3 attempts (HTTP %d) for Order %s.\n", code, orderId.c_str());
 }
 
 // ==============================================================================
@@ -2854,9 +2905,9 @@ void setup() {
   pinMode(PIN_STOCK_SAVE_BTN, INPUT_PULLUP);
   pinMode(PIN_DISPENSE_SENSOR, INPUT_PULLUP);
 
-  // Coin Acceptor Pulse Input Pin with Interrupt
+  // Coin Acceptor Pulse Input Pin with Interrupt (CHANGE validates full pulse width 15ms-250ms)
   pinMode(PIN_COIN_INPUT, COIN_INPUT_ACTIVE_LOW ? INPUT_PULLUP : INPUT_PULLDOWN);
-  attachInterrupt(digitalPinToInterrupt(PIN_COIN_INPUT), isrCoinAcceptorPulse, COIN_INPUT_ACTIVE_LOW ? FALLING : RISING);
+  attachInterrupt(digitalPinToInterrupt(PIN_COIN_INPUT), isrCoinAcceptorPulse, CHANGE);
 
   boot_time_ms = millis();
 

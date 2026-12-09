@@ -16,9 +16,11 @@ from datetime import datetime, timezone, timedelta
 from typing import Dict, Any, Optional, Tuple
 import requests
 import logging
+import threading
 from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
+_webhook_payment_lock = threading.Lock()
 
 from src.core.config.settings import settings
 from src.db.base import utc_now, generate_uuid
@@ -292,10 +294,13 @@ def process_webhook_event(
     try:
         # We process 'payment.captured' and 'qr_code.credited'
         if event_type in ("payment.captured", "qr_code.credited", "payment.authorized"):
-            result = _handle_payment_captured(db=db, webhook_data=webhook_data, payment_id=payment_id)
-            webhook_record.status = "PROCESSED"
-            webhook_record.processed_at = utc_now()
-            db.commit()
+            with _webhook_payment_lock:
+                # Refresh session view inside lock so concurrent webhooks see committed payments
+                db.expire_all()
+                result = _handle_payment_captured(db=db, webhook_data=webhook_data, payment_id=payment_id)
+                webhook_record.status = "PROCESSED"
+                webhook_record.processed_at = utc_now()
+                db.commit()
             return {
                 "status": "SUCCESS",
                 "event_id": event_id,
