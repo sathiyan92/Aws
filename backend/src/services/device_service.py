@@ -373,13 +373,12 @@ def list_devices(
     if device_type_code:
         query = query.join(DeviceType).filter(DeviceType.code == device_type_code)
 
-    # Auto-sweep stale heartbeat devices: if heartbeat hasn't been received in 120s, mark offline
+    # Auto-sweep stale heartbeat devices: if no heartbeat ever received or older than 120s, mark offline
     now = utc_now()
     cutoff = now - timedelta(seconds=120)
     stale_devices = db.query(Device).filter(
         Device.is_online == True,
-        Device.last_heartbeat_at != None,
-        Device.last_heartbeat_at < cutoff,
+        (Device.last_heartbeat_at == None) | (Device.last_heartbeat_at < cutoff),
     ).all()
     if stale_devices:
         for d in stale_devices:
@@ -412,10 +411,10 @@ def get_device_by_id_or_device_id(
     if not device:
         raise NotFoundException("Device", identifier)
 
-    # Check if online device timed out
-    if device.is_online and device.last_heartbeat_at:
-        hb_utc = ensure_utc(device.last_heartbeat_at)
-        if (utc_now() - hb_utc).total_seconds() > 120:
+    # Check if online device timed out or never sent a real heartbeat
+    if device.is_online:
+        hb_utc = ensure_utc(device.last_heartbeat_at) if device.last_heartbeat_at else None
+        if not hb_utc or (utc_now() - hb_utc).total_seconds() > 120:
             device.is_online = False
             try:
                 db.commit()
