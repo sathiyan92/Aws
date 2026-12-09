@@ -3,16 +3,18 @@ Excel & Fleet Reporting API Endpoints.
 Provides 6-month (and All-Time / custom date range) summary previews and
 multi-sheet .xlsx downloads with strict multi-tenant access control.
 """
-from typing import Optional
+from typing import List, Optional
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from src.core.security.dependencies import TenantContext, get_tenant_context
+from src.core.security.dependencies import TenantContext, get_tenant_context, require_roles
 from src.db.session import get_db
 from src.services.report_service import (
     generate_fleet_excel_report,
     get_report_summary,
+    purge_report_data_for_period,
 )
 
 router = APIRouter(prefix="/reports", tags=["Excel & Fleet Reports"])
@@ -64,4 +66,36 @@ def export_excel_report(
         content=xlsx_bytes,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+class ReportPurgeRequest(BaseModel):
+    start_date: str = Field(..., description="Start date YYYY-MM-DD (inclusive)")
+    end_date: str = Field(..., description="End date YYYY-MM-DD (inclusive)")
+    categories: List[str] = Field(
+        ...,
+        description="Categories to delete: heartbeats, orders, coin_vends, rfid_logs, ota_audit",
+    )
+    device_id: Optional[str] = Field(None, description="Optional Machine ID filter")
+    client_id: Optional[str] = Field(None, description="Optional Vendor Client ID filter")
+
+
+@router.post("/purge")
+def purge_period_report_data(
+    payload: ReportPurgeRequest,
+    context: TenantContext = Depends(require_roles("MANUFACTURER_ADMIN")),
+    db: Session = Depends(get_db),
+):
+    """
+    [Manufacturer Admin Only] Delete historical logs/transactions for a specific date period.
+    Never deletes machines, vendors, products, firmware binaries, or RFID cards.
+    """
+    return purge_report_data_for_period(
+        db=db,
+        context=context,
+        start_date=payload.start_date,
+        end_date=payload.end_date,
+        categories=payload.categories,
+        device_id=payload.device_id,
+        client_id=payload.client_id,
     )

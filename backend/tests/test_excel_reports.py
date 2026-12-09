@@ -141,3 +141,71 @@ def test_excel_report_export_and_tenant_scoping():
     )
     assert empty_sum.status_code == 200
     assert empty_sum.json()["orders_count"] == 0
+
+
+def test_purge_report_data_for_period():
+    _ensure_seeded()
+    mfg_token = _login("admin", "Admin@SecurePlatform2026!")
+    mfg_headers = {"Authorization": f"Bearer {mfg_token}"}
+
+    # Seed an old heartbeat (100 days ago) and a fresh heartbeat (today)
+    db = SessionLocal()
+    try:
+        vm1 = db.query(Device).filter_by(device_id="VM-000001").first()
+        assert vm1 is not None
+        now = utc_now()
+        old_dt = now - timedelta(days=100)
+        db.add(DeviceHeartbeat(
+            device_id=vm1.id,
+            client_id=vm1.client_id,
+            status="ONLINE",
+            current_firmware_version="v1.0.0",
+            current_config_version=1,
+            uptime_seconds=60,
+            free_heap_bytes=150000,
+            recorded_at=old_dt,
+        ))
+        db.add(DeviceHeartbeat(
+            device_id=vm1.id,
+            client_id=vm1.client_id,
+            status="ONLINE",
+            current_firmware_version="v2.2.1",
+            current_config_version=1,
+            uptime_seconds=120,
+            free_heap_bytes=180000,
+            recorded_at=now,
+        ))
+        db.commit()
+    finally:
+        db.close()
+
+    # Purge only the old window (110 to 90 days ago)
+    purge_start = (utc_now() - timedelta(days=110)).strftime("%Y-%m-%d")
+    purge_end = (utc_now() - timedelta(days=90)).strftime("%Y-%m-%d")
+    purge_resp = client.post(
+        "/api/v1/reports/purge",
+        headers=mfg_headers,
+        json={
+            "start_date": purge_start,
+            "end_date": purge_end,
+            "categories": ["heartbeats"],
+            "device_id": "VM-000001",
+        },
+    )
+    assert purge_resp.status_code == 200, purge_resp.text
+    pdata = purge_resp.json()
+    assert pdata["status"] == "purged"
+    assert pdata["deleted_counts"]["heartbeats"] >= 1
+
+    # Today's heartbeat and VM-000001 device still exist
+    db = SessionLocal()
+    try:
+        vm1 = db.query(Device).filter_by(device_id="VM-000001").first()
+        assert vm1 is not None
+        recent_hb = db.query(DeviceHeartbeat).filter(
+            DeviceHeartbeat.device_id == vm1.id,
+            DeviceHeartbeat.recorded_at >= utc_now() - timedelta(days=1),
+        ).count()
+        assert recent_hb >= 1
+    finally:
+        db.close()

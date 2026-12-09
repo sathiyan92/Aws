@@ -631,3 +631,156 @@ def generate_fleet_excel_report(
     buf.seek(0)
     filename = f"GTECH_Fleet_Report_{utc_now().strftime('%Y%m%d_%H%M%S')}.xlsx"
     return buf.getvalue(), filename
+
+
+def purge_report_data_for_period(
+    db: Session,
+    context: TenantContext,
+    start_date: str,
+    end_date: str,
+    categories: List[str],
+    device_id: Optional[str] = None,
+    client_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    [Manufacturer Admin Only] Delete historical telemetry/transaction records
+    strictly within [start_date, end_date] for the selected categories.
+    Never deletes Devices, Clients, Products, Slots, FirmwareVersions, or RFID Cards.
+    """
+    from src.core.exceptions.errors import BadRequestException
+
+    if not start_date or not end_date:
+        raise BadRequestException("Both start_date and end_date are required to delete period data.")
+
+    start_dt, end_dt = _parse_date_range(start_date, end_date, all_time=False)
+    if start_dt is None or start_dt > end_dt:
+        raise BadRequestException("Invalid date range: start_date must be before or equal to end_date.")
+
+    valid_cats = {"heartbeats", "orders", "coin_vends", "rfid_logs", "ota_audit"}
+    selected = {c.strip().lower() for c in (categories or []) if c and c.strip()} & valid_cats
+    if not selected:
+        raise BadRequestException("Select at least one data category to delete.")
+
+    effective_client_id, target_device, _, _, _ = _resolve_scope(
+        db, context, client_id, device_id
+    )
+
+    deleted_counts: Dict[str, int] = {}
+
+    if "heartbeats" in selected:
+        hb_q = _apply_date_and_scope(
+            db.query(DeviceHeartbeat),
+            DeviceHeartbeat,
+            DeviceHeartbeat.recorded_at,
+            start_dt,
+            end_dt,
+            effective_client_id,
+            target_device,
+        )
+        deleted_counts["heartbeats"] = hb_q.delete(synchronize_session=False)
+
+    if "coin_vends" in selected:
+        tx_q = _apply_date_and_scope(
+            db.query(Transaction),
+            Transaction,
+            Transaction.transacted_at,
+            start_dt,
+            end_dt,
+            effective_client_id,
+            target_device,
+        )
+        deleted_counts["coin_vends"] = tx_q.delete(synchronize_session=False)
+
+    if "orders" in selected:
+        ord_q = _apply_date_and_scope(
+            db.query(Order),
+            Order,
+            Order.created_at,
+            start_dt,
+            end_dt,
+            effective_client_id,
+            target_device,
+        )
+        order_ids = [o.id for o in ord_q.with_entities(Order.id).all()]
+        if order_ids:
+            deleted_counts["payout_transfers"] = (
+                db.query(PayoutTransfer)
+                .filter(PayoutTransfer.order_id.in_(order_ids))
+                .delete(synchronize_session=False)
+            )
+            deleted_counts["payments"] = (
+                db.query(Payment)
+                .filter(Payment.order_id.in_(order_ids))
+                .delete(synchronize_session=False)
+            )
+            db.query(Transaction).filter(Transaction.order_id.in_(order_ids)).update(
+                {Transaction.order_id: None}, synchronize_session=False
+            )
+            deleted_counts["orders"] = (
+                db.query(Order)
+                .filter(Order.id.in_(order_ids))
+                .delete(synchronize_session=False)
+            )
+        else:
+            deleted_counts["orders"] = 0
+            deleted_counts["payments"] = 0
+            deleted_counts["payout_transfers"] = 0
+
+    if "rfid_logs" in selected:
+        rfid_q = _apply_date_and_scope(
+            db.query(RFIDVendingLog),
+            RFIDVendingLog,
+            RFIDVendingLog.timestamp,
+            start_dt,
+            end_dt,
+            effective_client_id,
+            target_device,
+        )
+        deleted_counts["rfid_logs"] = rfid_q.delete(synchronize_session=False)
+
+    if "ota_audit" in selected:
+        ota_q = _apply_date_and_scope(
+            db.query(OTADeployment),
+            OTADeployment,
+            OTADeployment.created_at,
+            start_dt,
+            end_dt,
+            effective_client_id,
+            target_device,
+        )
+        deleted_counts["ota_deployments"] = ota_q.delete(synchronize_session=False)
+
+        audit_q = db.query(AuditLog).filter(
+            AuditLog.created_at >= start_dt,
+            AuditLog.created_at <= end_dt,
+        )
+        if effective_client_id:
+            audit_q = audit_q.filter(AuditLog.client_id == effective_client_id)
+        if target_device:
+            audit_q = audit_q.filter(
+                (AuditLog.entity_id == target_device.id) | (AuditLog.entity_id == target_device.device_id)
+            )
+        deleted_counts["audit_logs"] = audit_q.delete(synchronize_session=False)
+
+    db.add(AuditLog(
+        client_id=effective_client_id,
+        user_id=context.user.id,
+        action="REPORT_DATA_PURGED",
+        entity_type="SYSTEM",
+        entity_id=target_device.device_id if target_device else "FLEET",
+        new_state={
+            "start_date": start_date,
+            "end_date": end_date,
+            "categories": sorted(selected),
+            "deleted_counts": deleted_counts,
+        },
+    ))
+    db.commit()
+
+    return {
+        "status": "purged",
+        "start_date": start_date,
+        "end_date": end_date,
+        "deleted_counts": deleted_counts,
+        "total_deleted": sum(deleted_counts.values()),
+    }

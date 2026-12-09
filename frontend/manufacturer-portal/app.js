@@ -4000,3 +4000,54 @@ async function downloadExcelReport() {
         }
     }
 }
+
+async function purgePeriodReportData() {
+    const startDate = document.getElementById("purgeStartDate")?.value;
+    const endDate = document.getElementById("purgeEndDate")?.value;
+    const clientVal = document.getElementById("reportClientFilter")?.value || null;
+    const deviceVal = document.getElementById("reportDeviceFilter")?.value || null;
+    const categories = Array.from(document.querySelectorAll(".purge-cat-cb:checked")).map(cb => cb.value);
+
+    if (!startDate || !endDate) {
+        showToast("Please select both Delete From Date and Delete To Date.", "danger");
+        return;
+    }
+    if (startDate > endDate) {
+        showToast("Delete From Date must be before or equal to Delete To Date.", "danger");
+        return;
+    }
+    if (!categories.length) {
+        showToast("Please select at least one data category to delete.", "danger");
+        return;
+    }
+
+    const msg = `Permanently delete selected data from ${startDate} to ${endDate}?\n\nCategories: ${categories.join(", ")}\n\nTip: Download an Excel backup first if needed. Machines, Vendors, Firmware, and RFID Cards will NOT be deleted.`;
+    if (!confirm(msg)) return;
+
+    const btn = document.getElementById("btnPurgePeriodData");
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Deleting...";
+    }
+    try {
+        const res = await apiRequest("/reports/purge", {
+            method: "POST",
+            body: JSON.stringify({
+                start_date: startDate,
+                end_date: endDate,
+                categories: categories,
+                client_id: clientVal,
+                device_id: deviceVal,
+            }),
+        });
+        showToast(`✓ Deleted ${res.total_deleted} records from ${startDate} to ${endDate}.`, "success");
+        loadReportSummaryPreview();
+    } catch (err) {
+        showToast(err.message || "Failed to delete period data", "danger");
+    } finally {
+        if (btn) {
+            btn.disabled = false;
+            btn.textContent = "🗑️ Delete Selected Period Data";
+        }
+    }
+}

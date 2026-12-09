@@ -892,6 +892,52 @@
                             <div class="stat-card"><div class="stat-label">Loading preview...</div></div>
                         </div>
                     </div>
+
+                    <div class="card-panel" style="margin-top:1rem; border:1px solid rgba(239,68,68,0.28);">
+                        <div class="panel-header" style="flex-wrap:wrap; gap:1rem;">
+                            <div>
+                                <h3>🧹 Delete Historical Data by Date Period</h3>
+                                <p>Free up cloud storage by deleting old logs or transactions for a specific date range. <strong>Machines, Vendors, Products, Firmware, and RFID Cards are never deleted.</strong></p>
+                            </div>
+                            <button type="button" class="btn btn-outline-danger" onclick="purgePeriodReportData()" id="btnPurgePeriodData">
+                                🗑️ Delete Selected Period Data
+                            </button>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:0.75rem; margin-bottom:1rem;">
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">Delete From Date</label>
+                                <input type="date" id="purgeStartDate" class="input-field">
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.25rem;">Delete To Date</label>
+                                <input type="date" id="purgeEndDate" class="input-field">
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-wrap:wrap; gap:1rem; font-size:0.85rem;">
+                            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                                <input type="checkbox" class="purge-cat-cb" value="heartbeats" checked>
+                                Connection Heartbeats (Recommended)
+                            </label>
+                            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                                <input type="checkbox" class="purge-cat-cb" value="orders">
+                                QR &amp; Vending Orders + Route Payouts
+                            </label>
+                            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                                <input type="checkbox" class="purge-cat-cb" value="coin_vends">
+                                Coin Vends
+                            </label>
+                            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                                <input type="checkbox" class="purge-cat-cb" value="rfid_logs">
+                                RFID Vend Logs
+                            </label>
+                            <label style="display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                                <input type="checkbox" class="purge-cat-cb" value="ota_audit">
+                                OTA &amp; Audit Logs
+                            </label>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- ==========================================
@@ -1954,7 +2000,7 @@
             document.write('<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"><\/script>');
         }
     </script>
-    <script src="app.js?v=19.0"></script>
+    <script src="app.js?v=20.0"></script>
 
     <!-- Modal: Admin Add Single Card -->
     <div class="modal-overlay" id="modalAdminRfidAddCard">
