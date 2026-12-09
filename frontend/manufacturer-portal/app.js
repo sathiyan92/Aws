@@ -3361,7 +3361,7 @@ async function loadRoutePayouts() {
         }
 
         tbody.innerHTML = payouts.map(p => {
-            const timeStr = p.transferred_at ? new Date(p.transferred_at).toLocaleString() : "-";
+            const timeStr = p.transferred_at ? formatDate(p.transferred_at) : "-";
             const statusBadge = p.status === "SETTLED"
                 ? '<span class="badge badge-success" style="background:rgba(16,185,129,0.15); color:#4a5d3b;">SETTLED</span>'
                 : '<span class="badge badge-warning" style="background:rgba(245,158,11,0.15); color:#fbbf24;">PENDING</span>';
