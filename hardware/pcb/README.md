@@ -13,7 +13,7 @@ Instead of soldering the ESP32 directly onto the PCB, this board uses **two 19-p
 - **If an ESP32 fails in the field:**
   1. Power OFF the 12V DC supply.
   2. Pull the faulty ESP32 straight up out of `J_ESP_L` / `J_ESP_R`.
-  3. Plug in a spare ESP32 DevKit (aligning **USB port toward the edge** and **3V3 / GND / EN** silkscreen labels).
+  3. Plug in a spare ESP32 DevKit (**USB port facing OUTWARD toward the top board edge** so a USB cable can be plugged in easily, aligning `3V3` / `GND` / `EN` silkscreen labels).
   4. Power ON—Zero-Touch Discovery will register the new MAC in the cloud portal.
 
 ---
@@ -64,5 +64,6 @@ Instead of soldering the ESP32 directly onto the PCB, this board uses **two 19-p
    - Place `C3` (470 µF) + `C4` (100 nF) directly next to `J_ESP_L` `3V3`/`GND` pins.
    - Place `D2` / `D3` (1N4007) directly across relay coils and motor terminals.
    - Keep `U3` (PC817 optocoupler) between the 12V `J_COIN_IN` header and `GPIO 13` so 12V spikes cannot reach the ESP32.
-4. **Keep-Out Under ESP32 Antenna:**
-   - Position the ESP32 socket so the PCB Wi-Fi antenna overhangs the board edge (or keep copper/ground pour out of the antenna zone).
+4. **ESP32 USB Access & Antenna Keep-Out:**
+   - Orient `J_ESP_L` / `J_ESP_R` so the **ESP32 USB port faces OUTWARD flush with the top edge of the PCB** for unobstructed USB cable insertion.
+   - Keep a **copper/ground-pour keep-out zone** (no copper on top or bottom layers) directly underneath the ESP32's Wi-Fi PCB antenna end.
