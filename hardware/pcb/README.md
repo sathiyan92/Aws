@@ -26,6 +26,8 @@ Instead of soldering the ESP32 directly onto the PCB, this board uses **two 19-p
 | [NETLIST.csv](./NETLIST.csv) | Exact pin-to-pin netlist for EasyEDA / KiCad schematic capture & verification |
 | [gtech_common_vending_pcb.kicad_sch](./gtech_common_vending_pcb.kicad_sch) | KiCad 7/8 schematic ready to open, assign PCB footprints, and route |
 
+> **Connectors:** `J_TFT` (9-pin) and `J_RFID` (8-pin) use **2.54 mm RMC (Relimate / Molex KK) locking connectors** instead of loose female headers so door-mounted LCD & RFID cables cannot vibrate loose or plug in reversed.
+
 ---
 
 ## 3. Unified GPIO Assignment
