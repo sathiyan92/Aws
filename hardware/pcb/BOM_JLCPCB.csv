@@ -1,0 +1,42 @@
+Designator,Item,Value / Part,Footprint,Qty,Notes
+J_ESP_L,ESP32 Left Socket (Removable),1x19 Female Header 2.54mm,PinSocket_1x19_P2.54mm_Vertical,1,Pluggable socket for 38-pin ESP32 DevKit (25.4mm row spacing)
+J_ESP_R,ESP32 Right Socket (Removable),1x19 Female Header 2.54mm,PinSocket_1x19_P2.54mm_Vertical,1,Pluggable socket for 38-pin ESP32 DevKit (25.4mm row spacing)
+U1,5V Buck Converter Module / IC,LM2596S-5.0 (or MP1584EN 5V 3A module),TO-263-5 / Module_4pin,1,Steps down 12V DC to 5.0V for relays & regulator
+U2,3.3V LDO Regulator,AMS1117-3.3,SOT-223,1,Clean 3.3V rail for ESP32 / ILI9488 TFT / MFRC522
+U3,Coin Input Optocoupler,PC817,DIP-4 / SOP-4,1,Isolates 12V Coin Acceptor pulses -> GPIO 13
+U4,Coin Pulse Out Optocoupler,PC817,DIP-4 / SOP-4,1,Isolates GPIO 25 mirrored pulses -> J_PULSE_OUT
+K1,Motor 1 Relay (5V Coil),SRD-05VDC-SL-C,Relay_SPDT_SANYOU_SRD,1,10A 250VAC / 30VDC output for Motor 1
+K2,Motor 2 Relay (5V Coil - Optional),SRD-05VDC-SL-C,Relay_SPDT_SANYOU_SRD,1,10A output for Motor 2 (shared GPIO 27 via J_AUX27)
+Q1,Relay 1 NPN Driver,2N2222 / S8050,SOT-23 / TO-92,1,Drives K1 coil from GPIO 26
+Q2,Relay 2 NPN Driver,2N2222 / S8050,SOT-23 / TO-92,1,Drives K2 coil from GPIO 27
+Q3,Buzzer NPN Driver,2N2222 / S8050,SOT-23 / TO-92,1,Drives BZ1 from GPIO 27 (RFID mode)
+BZ1,5V Active Piezo Buzzer,PS1240P02BT / 5V Buzzer,Buzzer_12x9.5mm,1,Audio feedback for RFID card taps
+D1,Input Reverse/TVS Protection,SMBJ15A + SS34 Schottky,SMB / SMA,2,Surge & reverse-polarity protection on 12V DC input
+D2,Relay 1 Flyback Diode,1N4007 / SS14,DO-41 / SMA,1,Suppresses relay K1 inductive kick
+D3,Relay 2 Flyback Diode,1N4007 / SS14,DO-41 / SMA,1,Suppresses relay K2 inductive kick
+D4,Buck Catch Diode (if bare LM2596),SS34,SMA / SMB,1,Only needed if using bare LM2596 IC instead of module
+L1,Buck Inductor (if bare LM2596),33uH 3A,Inductor_SMD_12x12,1,Only needed if using bare LM2596 IC instead of module
+F1,Input Resettable Fuse,2A Polyfuse (PPTC),1812,1,Overcurrent protection on 12V input
+C1,12V Input Bulk Capacitor,470uF 25V Electrolytic,CP_Radial_D10.0mm_P5.00mm,1,Smooths 12V adapter input
+C2,5V Rail Bulk Capacitor,470uF 10V Electrolytic,CP_Radial_D8.0mm_P3.50mm,1,Prevents 5V sag when relay engages
+C3,3.3V Bulk Capacitor,470uF 10V Electrolytic,CP_Radial_D8.0mm_P3.50mm,1,Prevents ESP32 brownout reset
+C4,3.3V Decoupling Capacitor,100nF 50V Ceramic,0805,4,Place near U2 / ESP32 3V3 / J_TFT / J_RFID
+C5,Sensor & Switch Debounce Caps,100nF 50V Ceramic,0805,4,On GPIO 13 / 14 / 32 / 33 to kill EMI spikes
+R1,Coin Input LED Series Resistor,1k Ohm 1/4W,0805,1,Limits current into U3 PC817 LED from 12V coin line
+R2,Coin Input Pull-up Resistor,4.7k Ohm,0805,1,Strong pull-up on GPIO 13 to 3.3V
+R3,Pull-up Resistors (Sensor/Switches),10k Ohm,0805,3,On GPIO 14 / 32 / 33 to 3.3V
+R4,Transistor Base Resistors,1k Ohm,0805,4,Base resistors for Q1 / Q2 / Q3 and U4 LED
+R5,LED Status Resistors,470 Ohm,0805,2,Power 3V3 LED & Motor 1 Active LED
+LD1,Power Indicator LED,Green 3mm / 0805,0805,1,Shows 3.3V rail active
+LD2,Motor 1 Active LED,Red 3mm / 0805,0805,1,Shows Motor 1 relay energized
+J_PWR,12V DC Input Terminal,2-Pin 5.08mm Screw Terminal,TerminalBlock_Phoenix_MKDS_1.5-2-5.08,1,12V DC In (+ / GND)
+J_MOTOR1,Motor 1 Output Terminal,2-Pin 5.08mm Screw Terminal,TerminalBlock_Phoenix_MKDS_1.5-2-5.08,1,Relay K1 NO & COM
+J_MOTOR2,Motor 2 Output Terminal,2-Pin 5.08mm Screw Terminal,TerminalBlock_Phoenix_MKDS_1.5-2-5.08,1,Relay K2 NO & COM
+J_TFT,ILI9488 TFT LCD Header,1x9 Female Header 2.54mm,PinSocket_1x09_P2.54mm_Vertical,1,VCC(3V3) GND CS RST DC MOSI SCK LED(3V3) MISO(NC)
+J_RFID,MFRC522 RFID Header,1x8 Female Header 2.54mm,PinSocket_1x08_P2.54mm_Vertical,1,SDA(15) SCK(18) MOSI(23) MISO(19) IRQ(NC) GND RST(22) 3V3
+J_COIN_IN,Coin Acceptor Connector,4-Pin JST-XH 2.54mm,JST_XH_B4B-XH-A_1x04_P2.54mm_Vertical,1,12V / COIN_PULSE / GND / COUNTER
+J_PULSE_OUT,Mirrored Coin Out Connector,2-Pin JST-XH 2.54mm,JST_XH_B2B-XH-A_1x02_P2.54mm_Vertical,1,Optocoupler output from GPIO 25
+J_SENSOR,IR Drop Sensor Connector,3-Pin JST-XH 2.54mm,JST_XH_B3B-XH-A_1x03_P2.54mm_Vertical,1,5V / GND / GPIO 14
+J_SW1,Stock +1 Switch Connector,2-Pin JST-XH 2.54mm,JST_XH_B2B-XH-A_1x02_P2.54mm_Vertical,1,GPIO 32 / GND
+J_SW2,Stock Save Switch Connector,2-Pin JST-XH 2.54mm,JST_XH_B2B-XH-A_1x02_P2.54mm_Vertical,1,GPIO 33 / GND
+J_AUX27,GPIO 27 Mode Jumper,1x3 Pin Header 2.54mm,PinHeader_1x03_P2.54mm_Vertical,1,Pin 1-2: Motor 2 (QR) | Pin 2-3: Buzzer (RFID)
