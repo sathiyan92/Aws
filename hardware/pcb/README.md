@@ -26,7 +26,7 @@ Instead of soldering the ESP32 directly onto the PCB, this board uses **two 19-p
 | [NETLIST.csv](./NETLIST.csv) | Exact pin-to-pin netlist for EasyEDA / KiCad schematic capture & verification |
 | [gtech_common_vending_pcb.kicad_sch](./gtech_common_vending_pcb.kicad_sch) | KiCad 7/8 schematic ready to open, assign PCB footprints, and route |
 
-> **Connectors:** `J_TFT` (9-pin) and `J_RFID` (8-pin) use **2.54 mm RMC (Relimate / Molex KK) locking connectors** instead of loose female headers so door-mounted LCD & RFID cables cannot vibrate loose or plug in reversed.
+> **100% Through-Hole (THT) & Serviceable:** All resistors (`1/4W` axial), capacitors (`100nF` disc & `470uF` radial), regulators (`LM2596T-5.0` TO-220-5 & `LD1117V33` TO-220-3), diodes (`1N4007`/`1N5822`), transistors (`2N2222A` TO-92), and optocouplers (`PC817` DIP-4) are **Through-Hole (THT)** for easy hand soldering and field repair. `J_TFT` (9-pin) and `J_RFID` (8-pin) use **2.54 mm RMC (Relimate / Molex KK) locking connectors** so door-mounted LCD & RFID cables cannot vibrate loose or plug in reversed.
 
 ---
 
