@@ -31,8 +31,8 @@ R5,LED Status Resistors (THT),470 Ohm 1/4W Axial,Resistor_THT:R_Axial_DIN0207_L6
 LD1,Power Indicator LED (THT),Green 3mm Round LED,LED_THT:LED_D3.0mm,1,Shows 3.3V rail active
 LD2,Motor 1 Active LED (THT),Red 3mm Round LED,LED_THT:LED_D3.0mm,1,Shows Motor 1 relay energized
 J_PWR,12V DC Input Terminal,2-Pin 5.08mm Screw Terminal,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal,1,12V DC In (+ / GND)
-J_MOTOR1,Motor 1 Output Terminal,2-Pin 5.08mm Screw Terminal,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal,1,Relay K1 NO & COM
-J_MOTOR2,Motor 2 Output Terminal,2-Pin 5.08mm Screw Terminal,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal,1,Relay K2 NO & COM
+J_MOTOR1,Motor 1 3-Pin Connector (THT),3-Pin 5.08mm Screw Terminal / 3P RMC,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal,1,Pin 1: +12V | Pin 2: -12V (GND) | Pin 3: SIGNAL (from K1/GPIO 26)
+J_MOTOR2,Motor 2 3-Pin Connector (THT),3-Pin 5.08mm Screw Terminal / 3P RMC,TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal,1,Pin 1: +12V | Pin 2: -12V (GND) | Pin 3: SIGNAL (from K2/GPIO 27)
 J_TFT,ILI9488 TFT LCD Connector (RMC),1x9 RMC (Relimate) 2.54mm Locking Header,Connector_Molex:Molex_KK-254_AE-6410-09A_1x09_P2.54mm_Vertical,1,VCC(3V3) GND CS RST DC MOSI SCK LED(3V3) MISO(NC) - Keyed locking connector
 J_RFID,MFRC522 RFID Connector (RMC),1x8 RMC (Relimate) 2.54mm Locking Header,Connector_Molex:Molex_KK-254_AE-6410-08A_1x08_P2.54mm_Vertical,1,SDA(15) SCK(18) MOSI(23) MISO(19) IRQ(NC) GND RST(22) 3V3 - Keyed locking connector
 J_COIN_IN,Coin Acceptor Connector,4-Pin JST-XH 2.54mm,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.54mm_Vertical,1,12V / COIN_PULSE / GND / COUNTER
